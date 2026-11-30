@@ -61,6 +61,18 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6a130cedf7587812bc0bdcca": "/product-photos/somos-la-sele-dryblend-sleeve-tee.png",
   // Somos la Sele Performance T-Shirt
   "6a12a8ec8d770100f80ad7be": "/product-photos/somos-la-sele-performance-tee.png",
+  // Eleguá Devotional T-Shirt — Afro-Caribbean Orisha Tribute Tee
+  "6a14b80545ee82bb4908fcd8": "/product-photos/eleggua-el-dueno-tee.png",
+  // Shango Rey del Fuego Shirt
+  "6a12f4fc8d770100f80b01e9": "/product-photos/shango-el-rey-del-trueno-tee.png",
+  // Friendsmas Social Club Christmas T-Shirt | Rimani Moda
+  "6afaf22b550b27ec9407a3d3": "/product-photos/friendsmas-social-club-tee.png",
+  // Tamales y Christmas Holiday T-Shirt | Rimani Moda
+  "6afaf226638f53d602074d82": "/product-photos/tamales-y-christmas-tee.png",
+  // Feline Festive Christmas Cat T-Shirt | Rimani Moda
+  "6afaf21fddbbdc727001622d": "/product-photos/feline-festive-tee.png",
+  // RIMANI BUNNY LUXE SNAPBACK Hat
+  "6a3ecbe1a7caa8b5d0081885": "/product-photos/rimani-bunny-snapback.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
