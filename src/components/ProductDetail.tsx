@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { StoreProduct } from "@/lib/types";
 import { useCart } from "@/context/CartContext";
-import { formatPrice } from "@/lib/stripe";
+import { formatPrice } from "@/lib/format";
 
 function stripHtml(html: string) {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();

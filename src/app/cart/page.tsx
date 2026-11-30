@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { formatPrice } from "@/lib/stripe";
+import { formatPrice } from "@/lib/format";
 
 export default function CartPage() {
   const { lines, subtotal, updateQuantity, removeLine } = useCart();

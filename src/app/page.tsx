@@ -1,6 +1,10 @@
 import { getProducts } from "@/lib/printify";
 import { ProductCard } from "@/components/ProductCard";
 
+// Re-check the Printify catalog periodically rather than only at deploy time,
+// so new products, price changes, and sold-out variants show up on their own.
+export const revalidate = 60;
+
 export default async function Home() {
   let products: Awaited<ReturnType<typeof getProducts>> = [];
   let error: string | null = null;
