@@ -51,6 +51,14 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6a1ffb9d6178bfe66109ea50": "/product-photos/shango-king-emblem-black.png",
   // Eleggua / Eleggua Hooded Sweatshirt — Afro-Caribbean Orisha Devotional Hoodie
   "6a126aa3cc0f84ad1504f7c5": "/product-photos/eleggua-devotional-hoodie.png",
+  // Somos la Sele | Panama Crest Cotton T-Shirt | Rimani Moda
+  "6a14d8b755cf9d0e0701497e": "/product-photos/somos-la-sele-crest-tee.png",
+  // Panamá en la Sangre | Heritage Cotton T-Shirt | Rimani Moda
+  "6a14d67545ee82bb49090c56": "/product-photos/panama-en-la-sangre-heritage-tee.png",
+  // Panama en la Sangre Design
+  "6a14d3b303068d02250419d3": "/product-photos/panama-en-la-sangre-design.png",
+  // Somos la Sele | Panama DryBlend T-Shirt with Sleeve Prints
+  "6a130cedf7587812bc0bdcca": "/product-photos/somos-la-sele-dryblend-sleeve-tee.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
