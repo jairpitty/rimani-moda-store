@@ -75,6 +75,8 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6a1242cc6cd39bbdae0c4bba": "/product-photos/eleggua-tote-bag.png",
   // RIMANI BUNNY LUXE SNAPBACK Hat
   "6a3ecbe1a7caa8b5d0081885": "/product-photos/rimani-bunny-snapback.png",
+  // Chango 'Rey 06' Graphic T-Shirt — Brazil Edition Football Fan Tee
+  "6a125cdbf15b2b15870ba789": "/product-photos/chango-brasil-edition-tee.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
