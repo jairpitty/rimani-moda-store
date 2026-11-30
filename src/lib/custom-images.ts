@@ -81,6 +81,8 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6b0d032ea75fc3fbd9050b5c": "/product-photos/rimani-bunny-beanie.png",
   // Wild Leopard Tropical Botanical Latte Mug
   "6b0d05c1f6552889e008f1bc": "/product-photos/wild-leopard-tropical-mug.png",
+  // RIMANI Christmas Bunny Heart Ornament
+  "6b0d0a8eb3c3ae860903d923": "/product-photos/rimani-bunny-christmas-ornament.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
