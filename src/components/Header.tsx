@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
 import { CATEGORIES } from "@/lib/categories";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
 
 function SearchIcon() {
   return (
@@ -49,9 +50,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 bg-background">
-      <div className="bg-foreground py-2 text-center text-[11px] font-medium tracking-wide text-background sm:text-xs">
-        Made to order — every piece ships in 3–7 business days
-      </div>
+      <AnnouncementBar />
       <div className="border-b border-border">
         <div className="container-page flex h-16 items-center justify-between gap-4">
           <Link href="/" className="flex shrink-0 items-center" aria-label="Rimani Moda">
