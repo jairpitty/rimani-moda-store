@@ -11,7 +11,16 @@
 // Find a product's ID: open it on the live site, the URL/handle ends in
 // the product's Printify id suffix, or check the Printify dashboard.
 export const CUSTOM_HERO_IMAGES: Record<string, string> = {
-  // "6821f3a1b2c3d4e5f6a7b8c9": "/product-photos/after-dark.webp",
+  // Teacher Christmas Sweatshirt | Festive Classroom Apparel
+  "6b0a51de39cf00423f0a8886": "/product-photos/teacher-claus-sweatshirt.png",
+  // Elf-Sized Christmas Humor Sweatshirt, Short Person Apparel
+  "6b0a51411a751bd34c077b28": "/product-photos/elf-sized-sweatshirt.png",
+  // Rimani Fuego | Magenta Sports Bra
+  "6afd2558407fa5bff003516a": "/product-photos/fuego-sports-bra.png",
+  // Rimani Fuego | Magenta Yoga Shorts
+  "6afd255c7129c722fc0667d3": "/product-photos/fuego-yoga-shorts.png",
+  // Rimani Moda After Dark Graphic Hoodie
+  "6b02eec53f99c5f8050642fe": "/product-photos/after-dark-hoodie.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
