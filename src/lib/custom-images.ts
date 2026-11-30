@@ -41,6 +41,16 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6a40a8dfa7caa8b5d009a07c": "/product-photos/mexico-heritage-crop-tee.png",
   // Rimani Heritage Collection™ | Mexico 1986 Aztec Edition Crop Tee
   "6a39fc7e60b002b11f0554d5": "/product-photos/mexico-1986-aztec-crop-tee.png",
+  // Tiko Treasure Hunt Jungle Explorer Jersey 07 Founder's Edition
+  "6a3b16bf0504a2c12d056a9c": "/product-photos/tiko-treasure-hunt-jersey.png",
+  // Panama En La Sangre Eagle Sports Jersey
+  "6a22603f29df92509d02bb0b": "/product-photos/panama-en-la-sangre-eagle-jersey.png",
+  // Shango King Emblem Jersey (white) — Men's Sports Shirt with Crown & Crossed Axes
+  "6a20007b5b8f9e9170081442": "/product-photos/shango-king-emblem-white.png",
+  // Shango King Emblem Jersey (black) — Men's Sports Shirt with Crown & Crossed Axes
+  "6a1ffb9d6178bfe66109ea50": "/product-photos/shango-king-emblem-black.png",
+  // Eleggua / Eleggua Hooded Sweatshirt — Afro-Caribbean Orisha Devotional Hoodie
+  "6a126aa3cc0f84ad1504f7c5": "/product-photos/eleggua-devotional-hoodie.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
