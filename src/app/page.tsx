@@ -11,7 +11,8 @@ export default async function Home() {
 
   try {
     products = await getProducts();
-  } catch {
+  } catch (err) {
+    console.error("Failed to load Printify products:", err);
     error =
       "We couldn't load the catalog right now. Refresh in a moment, or check back soon.";
   }

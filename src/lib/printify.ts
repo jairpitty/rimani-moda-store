@@ -98,7 +98,10 @@ export async function getProducts(): Promise<StoreProduct[]> {
   );
 
   if (!res.ok) {
-    throw new Error(`Printify products fetch failed: ${res.status}`);
+    const body = await res.text().catch(() => "");
+    throw new Error(
+      `Printify products fetch failed: ${res.status} ${res.statusText} ${body}`.trim()
+    );
   }
 
   const json: PrintifyProductsResponse = await res.json();
