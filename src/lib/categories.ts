@@ -23,12 +23,16 @@ export const CATEGORIES: Category[] = [
     label: "Fuego Activewear",
     match: /rimani fuego/i,
   },
-  { slug: "after-dark", label: "After Dark", match: /after dark/i },
+  { slug: "gaming-gear", label: "Gaming Gear", match: /after dark/i },
   {
     slug: "heritage",
     label: "Heritage",
-    match:
-      /panam[aá]|m[eé]xico|brasil|brazil|argentin|heritage|bandera|flag|elegu|yemay|chang[oó]|shango|orisha|oshun|obatala|mola|sele/i,
+    match: /panam[aá]|m[eé]xico|brasil|brazil|argentin|heritage|bandera|flag|mola|sele/i,
+  },
+  {
+    slug: "spiritual",
+    label: "Spiritual",
+    match: /elegu|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
   },
   {
     slug: "holiday",

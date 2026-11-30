@@ -54,7 +54,8 @@ export default async function Home() {
 
   const newArrivals = sortByNewest(products).slice(0, 8);
   const heritage = productsForCategory("heritage", products);
-  const afterDark = productsForCategory("after-dark", products);
+  const spiritual = productsForCategory("spiritual", products);
+  const gamingGear = productsForCategory("gaming-gear", products);
   const fuego = productsForCategory("fuego-activewear", products);
   const holiday = productsForCategory("holiday", products);
   const bestSellers = sortByNewest(products).slice(-8).reverse();
@@ -185,12 +186,21 @@ export default async function Home() {
         </section>
       )}
 
-      {afterDark.length > 0 && (
+      {gamingGear.length > 0 && (
         <ProductRow
-          title="After Dark"
+          title="Gaming Gear"
           subtitle="Bold, graphic pieces for after hours."
-          href="/collections/after-dark"
-          products={afterDark}
+          href="/collections/gaming-gear"
+          products={gamingGear}
+        />
+      )}
+
+      {spiritual.length > 0 && (
+        <ProductRow
+          title="Spiritual"
+          subtitle="Devotional pieces for Ifá, the Orishas, and the tradition."
+          href="/collections/spiritual"
+          products={spiritual}
         />
       )}
 
