@@ -83,10 +83,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
       </div>
 
       <div className="flex flex-col">
-        <h1
-          className="text-3xl tracking-tight sm:text-4xl"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {product.title}
         </h1>
         <p className="mt-3 text-xl font-medium text-accent">

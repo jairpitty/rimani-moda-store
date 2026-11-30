@@ -1,14 +1,6 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Anton";
-  src: url("/fonts/anton-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Inter";
   src: url("/fonts/inter-400.woff2") format("woff2");
   font-weight: 400;
@@ -41,19 +33,15 @@
 }
 
 :root {
-  /* Canvas: warm bone, like unbleached screen-printing stock, not stark white */
-  --background: #f6f1ec;
-  /* Ink: warm near-black, not pure #000 */
-  --foreground: #19120f;
-  /* Crown: sampled directly from the crown in the real logo */
-  --accent: #97004b;
-  --accent-ink: #f6f1ec;
-  /* Gold: antique, heraldic — the secondary mark color */
-  --gold: #a9802f;
-  --muted: #6e6059;
-  --border: #e2d6c8;
-  --surface: #efe7dc;
-  --ink-soft: #2c211d;
+  --background: #ffffff;
+  --foreground: #161616;
+  --accent: #161616;
+  --accent-ink: #ffffff;
+  --muted: #555555;
+  --border: #e4e3e1;
+  /* Product photography backdrop — the flat studio gray behind every shot */
+  --surface: #e4e3e1;
+  --ink-soft: #161616;
 }
 
 @theme inline {
@@ -61,14 +49,13 @@
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
-  --color-gold: var(--gold);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-surface: var(--surface);
   --color-ink-soft: var(--ink-soft);
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     Roboto, Helvetica, Arial, sans-serif;
-  --font-display: "Anton", "Arial Narrow", sans-serif;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 html {

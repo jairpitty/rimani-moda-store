@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { StoreProduct } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
+import { WishlistButton } from "@/components/WishlistButton";
 
 export function ProductCard({ product }: { product: StoreProduct }) {
   const priceLabel =
@@ -9,9 +10,14 @@ export function ProductCard({ product }: { product: StoreProduct }) {
       ? formatPrice(product.minPrice)
       : `${formatPrice(product.minPrice)} – ${formatPrice(product.maxPrice)}`;
 
+  const colorOption = product.options.find(
+    (o) => o.name.toLowerCase() === "colors" || o.name.toLowerCase() === "color"
+  );
+
   return (
     <Link href={`/products/${product.handle}`} className="group block">
       <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+        <WishlistButton productId={product.id} />
         {product.image && (
           <Image
             src={product.image}
@@ -22,12 +28,22 @@ export function ProductCard({ product }: { product: StoreProduct }) {
           />
         )}
       </div>
-      <div className="mt-3 flex items-start justify-between gap-2">
-        <h3 className="text-sm font-medium leading-snug group-hover:text-accent">
-          {product.title}
-        </h3>
-      </div>
+      <h3 className="mt-3 text-sm leading-snug text-foreground">
+        {product.title}
+      </h3>
       <p className="mt-1 text-sm text-muted">{priceLabel}</p>
+      {colorOption && colorOption.values.length > 1 && (
+        <div className="mt-2 flex items-center gap-1.5">
+          {colorOption.values.slice(0, 6).map((v) => (
+            <span
+              key={v.id}
+              title={v.title}
+              className="h-3 w-3 rounded-full border border-border"
+              style={{ backgroundColor: v.colors?.[0] || "#ccc" }}
+            />
+          ))}
+        </div>
+      )}
     </Link>
   );
 }

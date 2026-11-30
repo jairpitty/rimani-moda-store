@@ -1,46 +1,35 @@
 import Image from "next/image";
+import Link from "next/link";
 import { getProducts } from "@/lib/printify";
 import { ProductCard } from "@/components/ProductCard";
+import { EmailSignupSection } from "@/components/EmailSignupSection";
+import { CATEGORIES, productsForCategory, sortByNewest } from "@/lib/categories";
 import type { StoreProduct } from "@/lib/types";
 
-// Re-check the Printify catalog periodically rather than only at deploy time,
-// so new products, price changes, and sold-out variants show up on their own.
 export const revalidate = 60;
 
-const DEVOTIONAL_MATCH = /elegu|yemay|chang[oó]|shango|orisha|oshun|obatala/i;
-const HERITAGE_MATCH =
-  /panam[aá]|m[eé]xico|brasil|brazil|argentin|heritage|bandera|flag/i;
-
-function splitCatalog(products: StoreProduct[]) {
-  const devotional = products.filter((p) => DEVOTIONAL_MATCH.test(p.title));
-  const heritage = products.filter(
-    (p) => HERITAGE_MATCH.test(p.title) && !devotional.includes(p)
-  );
-  return { devotional, heritage };
-}
-
-function CategoryRow({
-  id,
-  label,
-  blurb,
+function ProductRow({
+  title,
+  subtitle,
+  href,
   products,
 }: {
-  id: string;
-  label: string;
-  blurb: string;
+  title: string;
+  subtitle?: string;
+  href: string;
   products: StoreProduct[];
 }) {
   if (products.length === 0) return null;
   return (
-    <section id={id} className="container-page py-12 sm:py-16">
+    <section className="container-page py-12 sm:py-16">
       <div className="mb-8 flex flex-col gap-1 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <h2
-          className="text-2xl tracking-tight sm:text-3xl"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
-          {label}
-        </h2>
-        <p className="max-w-sm text-sm text-muted">{blurb}</p>
+        <div>
+          <h2 className="text-2xl tracking-tight sm:text-3xl">{title}</h2>
+          {subtitle && <p className="mt-1 max-w-sm text-sm text-muted">{subtitle}</p>}
+        </div>
+        <Link href={href} className="text-sm font-medium underline-offset-4 hover:underline">
+          Shop all
+        </Link>
       </div>
       <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
         {products.slice(0, 4).map((product) => (
@@ -52,7 +41,7 @@ function CategoryRow({
 }
 
 export default async function Home() {
-  let products: Awaited<ReturnType<typeof getProducts>> = [];
+  let products: StoreProduct[] = [];
   let error: string | null = null;
 
   try {
@@ -63,97 +52,149 @@ export default async function Home() {
       "We couldn't load the catalog right now. Refresh in a moment, or check back soon.";
   }
 
-  const { devotional, heritage } = splitCatalog(products);
-  const bannerProduct = products[0];
+  const newArrivals = sortByNewest(products).slice(0, 8);
+  const heritage = productsForCategory("heritage", products);
+  const afterDark = productsForCategory("after-dark", products);
+  const fuego = productsForCategory("fuego-activewear", products);
+  const holiday = productsForCategory("holiday", products);
+  const bestSellers = sortByNewest(products).slice(-8).reverse();
+
+  const heroProduct = products[0];
+
+  // One representative product image per nav category, for the visual
+  // collection tiles — falls back to nothing (tile still links out) if a
+  // category has no catalog matches yet.
+  const tileImages = Object.fromEntries(
+    CATEGORIES.map((c) => [
+      c.slug,
+      productsForCategory(c.slug, products)[0]?.image || "",
+    ])
+  );
 
   return (
     <div>
-      <section className="relative flex h-[480px] items-end overflow-hidden bg-ink-soft sm:h-[560px]">
-        {bannerProduct?.image && (
+      {/* Full-width editorial campaign */}
+      <section className="relative flex h-[520px] items-end overflow-hidden bg-ink-soft sm:h-[640px]">
+        {heroProduct?.image && (
           <Image
-            src={bannerProduct.image}
+            src={heroProduct.image}
             alt=""
             fill
             sizes="100vw"
             priority
-            className="object-cover opacity-70"
+            className="object-cover"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-soft via-ink-soft/20 to-transparent" />
-        <div className="container-page relative z-10 pb-12 sm:pb-16">
-          <Image
-            src="/crown-mark.png"
-            alt=""
-            width={314}
-            height={184}
-            className="mb-4 h-9 w-auto brightness-0 invert"
-          />
-          <h1
-            className="max-w-3xl text-5xl leading-[0.95] text-background sm:text-7xl lg:text-8xl"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            WEAR YOUR CULTURE.
-          </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-background/85">
-            Original designs, individual identity — streetwear, devotional
-            pieces, and heritage tees made to order, one piece at a time.
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+        <div className="container-page relative z-10 pb-14 sm:pb-20">
+          <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-background/80">
+            Rimani Moda
           </p>
-          <a
-            href="#shop"
-            className="mt-7 inline-flex items-center gap-2 border-2 border-background bg-background px-7 py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-transparent hover:text-background"
+          <h1 className="max-w-2xl text-4xl font-semibold leading-[1.05] tracking-tight text-background sm:text-6xl">
+            Wear Your Culture
+          </h1>
+          <p className="mt-5 max-w-md text-sm leading-relaxed text-background/85 sm:text-base">
+            Original designs, individual identity — made to order, one piece
+            at a time.
+          </p>
+          <Link
+            href="/collections/new-arrivals"
+            className="mt-7 inline-flex items-center gap-2 bg-background px-7 py-3.5 text-sm font-medium text-foreground transition-opacity hover:opacity-85"
           >
-            Shop the collection
-          </a>
+            Shop new arrivals
+          </Link>
         </div>
       </section>
 
-      <CategoryRow
-        id="heritage"
-        label="Heritage"
-        blurb="Flags and pride pieces for Panamá, México, Brasil, Argentina, and beyond."
+      {/* Visual collection navigation */}
+      <section className="container-page py-14 sm:py-20">
+        <h2 className="mb-8 text-2xl tracking-tight sm:text-3xl">Shop by collection</h2>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {CATEGORIES.filter((c) => c.slug !== "new-arrivals").map((c) => (
+            <Link key={c.slug} href={`/collections/${c.slug}`} className="group block">
+              <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+                {tileImages[c.slug] && (
+                  <Image
+                    src={tileImages[c.slug]}
+                    alt={c.label}
+                    fill
+                    sizes="(min-width: 640px) 25vw, 50vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                )}
+              </div>
+              <p className="mt-3 text-sm font-medium">{c.label}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {error && (
+        <p className="container-page border border-border bg-surface p-6 text-sm text-muted">
+          {error}
+        </p>
+      )}
+
+      <ProductRow
+        title="New arrivals"
+        subtitle="The latest pieces, fresh to the catalog."
+        href="/collections/new-arrivals"
+        products={newArrivals}
+      />
+
+      <ProductRow
+        title="Heritage"
+        subtitle="Flags, pride, and devotional pieces for Panamá, México, Brasil, Argentina, and beyond."
+        href="/collections/heritage"
         products={heritage}
       />
 
-      <CategoryRow
-        id="devotional"
-        label="Devotional"
-        blurb="Orisha-inspired apparel — Elegua, Yemayá, Changó, and more."
-        products={devotional}
+      <ProductRow
+        title="Fuego Activewear"
+        subtitle="Performance pieces built for movement."
+        href="/collections/fuego-activewear"
+        products={fuego}
       />
 
-      <section id="shop" className="container-page py-14 sm:py-20">
-        <div className="mb-10 flex items-end justify-between border-b border-border pb-4">
-          <h2
-            className="text-3xl tracking-tight sm:text-4xl"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            Shop all
-          </h2>
-          <span className="text-sm text-muted">
-            {products.length} {products.length === 1 ? "piece" : "pieces"}
-          </span>
-        </div>
+      <ProductRow
+        title="Best sellers"
+        subtitle="Customer favorites, worn on repeat."
+        href="/collections/new-arrivals"
+        products={bestSellers}
+      />
 
-        {error && (
-          <p className="border border-border bg-surface p-6 text-sm text-muted">
-            {error}
-          </p>
-        )}
-
-        {!error && products.length === 0 && (
-          <p className="border border-border bg-surface p-6 text-sm text-muted">
-            No products published yet.
-          </p>
-        )}
-
-        {products.length > 0 && (
-          <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+      {/* Seasonal campaign banner */}
+      {holiday.length > 0 && (
+        <section className="relative overflow-hidden bg-ink-soft">
+          <div className="container-page flex flex-col items-start gap-4 py-16 text-background sm:py-20">
+            <p className="text-xs font-medium uppercase tracking-[0.2em] text-background/70">
+              Limited time
+            </p>
+            <h2 className="text-3xl tracking-tight sm:text-4xl">The Holiday Edit</h2>
+            <p className="max-w-md text-sm text-background/80">
+              Festive pieces made to order — in time for the season, not a
+              moment after.
+            </p>
+            <Link
+              href="/collections/holiday"
+              className="mt-2 inline-flex items-center gap-2 bg-background px-6 py-3 text-sm font-medium text-foreground transition-opacity hover:opacity-85"
+            >
+              Shop the Holiday Edit
+            </Link>
           </div>
-        )}
-      </section>
+        </section>
+      )}
+
+      {afterDark.length > 0 && (
+        <ProductRow
+          title="After Dark"
+          subtitle="Bold, graphic pieces for after hours."
+          href="/collections/after-dark"
+          products={afterDark}
+        />
+      )}
+
+      <EmailSignupSection />
     </div>
   );
 }
