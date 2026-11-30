@@ -65,23 +65,38 @@ export default async function Home() {
   // collection tiles — falls back to nothing (tile still links out) if a
   // category has no catalog matches yet.
   //
-  // Most of the generic Printify mockup renders reuse the same two stock
-  // models (one woman, one man) across dozens of products, so picking each
-  // category's first match can show the *same person* in two tiles even
-  // when the underlying image files differ (different outfit, same model).
-  // Products with a real custom hero photo (see custom-images.ts) show an
-  // actual distinct person, so prefer those first; only fall back to a
-  // generic mockup render if a category has no custom-photographed product.
-  // Either way, skip any image already used by an earlier tile.
+  // A product can match more than one category (e.g. "Rimani Fuego |
+  // Magenta Sports Bra" matches both Women and Fuego Activewear). Letting a
+  // broad category (Women, Men) use a product that's also the specific
+  // match for a narrower category (Fuego Activewear, Gaming Gear) makes the
+  // broad tile look like a near-duplicate of the narrow one — same model,
+  // same shoot — even when the exact image file differs. So for Women/Men,
+  // prefer a candidate that's *exclusive* to that category (no other
+  // category also claims it) before falling back to a shared one. Within
+  // whichever pool is used, prefer a product with a real custom hero photo
+  // (an actual distinct person, see custom-images.ts) over a generic
+  // mockup render, and always skip an image already used by an earlier tile.
+  const otherCategorySlugs = (c: (typeof CATEGORIES)[number]) =>
+    CATEGORIES.filter((other) => other.slug !== c.slug && other.slug !== "new-arrivals");
+
   const usedTileImages = new Set<string>();
   const tileImages = Object.fromEntries(
     CATEGORIES.map((c) => {
       const candidates = productsForCategory(c.slug, products);
-      const unused = candidates.filter((p) => p.image && !usedTileImages.has(p.image));
-      const pick =
-        unused.find((p) => getCustomHeroImage(p.id)) ||
-        unused[0] ||
-        candidates[0];
+      const others = otherCategorySlugs(c);
+      const exclusive = candidates.filter(
+        (p) => !others.some((o) => o.match?.test(p.title))
+      );
+
+      const pools = [exclusive, candidates];
+      let pick: StoreProduct | undefined;
+      for (const pool of pools) {
+        const unused = pool.filter((p) => p.image && !usedTileImages.has(p.image));
+        pick = unused.find((p) => getCustomHeroImage(p.id)) || unused[0];
+        if (pick) break;
+      }
+      pick = pick || candidates[0];
+
       if (pick?.image) usedTileImages.add(pick.image);
       return [c.slug, pick?.image || ""];
     })
