@@ -21,6 +21,16 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6afd255c7129c722fc0667d3": "/product-photos/fuego-yoga-shorts.png",
   // Rimani Moda After Dark Graphic Hoodie
   "6b02eec53f99c5f8050642fe": "/product-photos/after-dark-hoodie.png",
+  // Rimani Moda | PANAMÁ 03 Baseball Raglan Tee
+  "6ada56c2aa48de9ca70f9028": "/product-photos/panama-03-raglan-tee.png",
+  // Rimani Moda | Harpy Eagle Mola Tee
+  "6ad832d81cda8265bc0129fa": "/product-photos/harpy-eagle-mola-tee.png",
+  // Rimani Moda | Día de la Bandera Kids Tee
+  "6ad832771cda8265bc01299d": "/product-photos/dia-de-la-bandera-kids-tee.png",
+  // Argentina GOAT 10 Fan Jersey | Rimani Moda
+  "6a4877c4238fda116e06bac4": "/product-photos/argentina-goat-10-jersey.png",
+  // Yemaya Graphic Sweatshirt – "Destino 10" Spiritual Ocean Crewneck
+  "6a12628fcec122dd1c0a0877": "/product-photos/yemaya-destino-10-sweatshirt.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
