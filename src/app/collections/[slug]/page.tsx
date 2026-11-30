@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { getProducts } from "@/lib/printify";
 import { CATEGORIES, getCategory, productsForCategory } from "@/lib/categories";
 import { CollectionGrid } from "@/components/CollectionGrid";
@@ -7,6 +8,21 @@ export const revalidate = 60;
 
 export function generateStaticParams() {
   return CATEGORIES.map((c) => ({ slug: c.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const category = getCategory(slug);
+  if (!category) return {};
+  return {
+    title: `${category.label} — Streetwear & Apparel`,
+    description: `Shop ${category.label.toLowerCase()} from Rimani Moda — original streetwear and apparel, made to order and shipped in 3–7 business days.`,
+    alternates: { canonical: `/collections/${slug}` },
+  };
 }
 
 export default async function CollectionPage({
