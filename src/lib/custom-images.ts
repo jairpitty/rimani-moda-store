@@ -77,6 +77,8 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6a3ecbe1a7caa8b5d0081885": "/product-photos/rimani-bunny-snapback.png",
   // Chango 'Rey 06' Graphic T-Shirt — Brazil Edition Football Fan Tee
   "6a125cdbf15b2b15870ba789": "/product-photos/chango-brasil-edition-tee.png",
+  // Rimani Embroidered Rabbit Logo Knit Beanie
+  "6b0d032ea75fc3fbd9050b5c": "/product-photos/rimani-bunny-beanie.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
