@@ -4,6 +4,7 @@ import { getProducts } from "@/lib/printify";
 import { ProductCard } from "@/components/ProductCard";
 import { EmailSignupSection } from "@/components/EmailSignupSection";
 import { CATEGORIES, productsForCategory, sortByNewest } from "@/lib/categories";
+import { getCustomHeroImage } from "@/lib/custom-images";
 import type { StoreProduct } from "@/lib/types";
 
 export const revalidate = 60;
@@ -62,17 +63,24 @@ export default async function Home() {
 
   // One representative product image per nav category, for the visual
   // collection tiles — falls back to nothing (tile still links out) if a
-  // category has no catalog matches yet. A product can match more than one
-  // category (e.g. a Fuego sports bra also matches "Women"), so always
-  // taking each category's first match can show the same model's photo in
-  // two tiles. Walk each category's list and skip any image already used
-  // by an earlier tile, so all four collection tiles show different photos.
+  // category has no catalog matches yet.
+  //
+  // Most of the generic Printify mockup renders reuse the same two stock
+  // models (one woman, one man) across dozens of products, so picking each
+  // category's first match can show the *same person* in two tiles even
+  // when the underlying image files differ (different outfit, same model).
+  // Products with a real custom hero photo (see custom-images.ts) show an
+  // actual distinct person, so prefer those first; only fall back to a
+  // generic mockup render if a category has no custom-photographed product.
+  // Either way, skip any image already used by an earlier tile.
   const usedTileImages = new Set<string>();
   const tileImages = Object.fromEntries(
     CATEGORIES.map((c) => {
       const candidates = productsForCategory(c.slug, products);
+      const unused = candidates.filter((p) => p.image && !usedTileImages.has(p.image));
       const pick =
-        candidates.find((p) => p.image && !usedTileImages.has(p.image)) ||
+        unused.find((p) => getCustomHeroImage(p.id)) ||
+        unused[0] ||
         candidates[0];
       if (pick?.image) usedTileImages.add(pick.image);
       return [c.slug, pick?.image || ""];
