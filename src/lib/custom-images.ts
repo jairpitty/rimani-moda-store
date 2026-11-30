@@ -59,6 +59,8 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6a14d3b303068d02250419d3": "/product-photos/panama-en-la-sangre-design.png",
   // Somos la Sele | Panama DryBlend T-Shirt with Sleeve Prints
   "6a130cedf7587812bc0bdcca": "/product-photos/somos-la-sele-dryblend-sleeve-tee.png",
+  // Somos la Sele Performance T-Shirt
+  "6a12a8ec8d770100f80ad7be": "/product-photos/somos-la-sele-performance-tee.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
