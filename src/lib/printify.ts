@@ -4,6 +4,7 @@ import type {
   PrintifyProductsResponse,
   StoreProduct,
 } from "./types";
+import { getCustomHeroImage } from "./custom-images";
 
 const API_BASE = "https://api.printify.com/v1";
 const SHOP_ID = process.env.PRINTIFY_SHOP_ID || "5074343";
@@ -32,17 +33,28 @@ function slugify(title: string, id: string) {
 function toStoreProduct(p: PrintifyProduct): StoreProduct {
   const enabled = p.variants.filter((v) => v.is_enabled);
   const prices = (enabled.length ? enabled : p.variants).map((v) => v.price);
-  const images = p.images
+  const printifyImages = p.images
     .slice()
     .sort((a, b) => Number(b.is_default) - Number(a.is_default))
     .map((img) => img.src);
+
+  // A custom hero photo (real model shot) becomes image #1 for the card and
+  // product-page gallery. The original Printify renders are kept right
+  // behind it — never dropped — so color variants and extra angles still
+  // show. Never leave a product with no image at all: if a custom photo is
+  // configured but the Printify fetch had none, fall back to the verified
+  // Printify image instead of a broken file reference.
+  const customHero = getCustomHeroImage(p.id);
+  const images = customHero
+    ? [customHero, ...printifyImages]
+    : printifyImages;
 
   return {
     id: p.id,
     handle: slugify(p.title, p.id),
     title: p.title,
     description: p.description || "",
-    image: images[0] || "",
+    image: images[0] || printifyImages[0] || "",
     images,
     minPrice: Math.min(...prices),
     maxPrice: Math.max(...prices),

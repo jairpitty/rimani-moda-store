@@ -92,13 +92,11 @@ export default async function Home() {
             className="max-w-3xl text-5xl leading-[0.95] text-background sm:text-7xl lg:text-8xl"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            YOUR HERITAGE.
-            <br />
-            YOUR CROWN.
+            WEAR YOUR CULTURE.
           </h1>
           <p className="mt-5 max-w-md text-base leading-relaxed text-background/85">
-            Streetwear, devotional pieces, and heritage tees for people who
-            wear where they come from — made to order, one piece at a time.
+            Original designs, individual identity — streetwear, devotional
+            pieces, and heritage tees made to order, one piece at a time.
           </p>
           <a
             href="#shop"
