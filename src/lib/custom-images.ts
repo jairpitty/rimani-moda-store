@@ -71,6 +71,8 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6afaf226638f53d602074d82": "/product-photos/tamales-y-christmas-tee.png",
   // Feline Festive Christmas Cat T-Shirt | Rimani Moda
   "6afaf21fddbbdc727001622d": "/product-photos/feline-festive-tee.png",
+  // Cotton Canvas Tote Bag (Eleguá design)
+  "6a1242cc6cd39bbdae0c4bba": "/product-photos/eleggua-tote-bag.png",
   // RIMANI BUNNY LUXE SNAPBACK Hat
   "6a3ecbe1a7caa8b5d0081885": "/product-photos/rimani-bunny-snapback.png",
 };
