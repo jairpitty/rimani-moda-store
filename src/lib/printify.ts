@@ -1,0 +1,173 @@
+import "server-only";
+import type {
+  PrintifyProduct,
+  PrintifyProductsResponse,
+  StoreProduct,
+} from "./types";
+
+const API_BASE = "https://api.printify.com/v1";
+const SHOP_ID = process.env.PRINTIFY_SHOP_ID || "5074343";
+
+function authHeaders() {
+  const token = process.env.PRINTIFY_API_TOKEN;
+  if (!token) {
+    throw new Error(
+      "PRINTIFY_API_TOKEN is not set. Add it in Vercel project settings."
+    );
+  }
+  return {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+  };
+}
+
+function slugify(title: string, id: string) {
+  const base = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+  return `${base}-${id.slice(-6)}`;
+}
+
+function toStoreProduct(p: PrintifyProduct): StoreProduct {
+  const enabled = p.variants.filter((v) => v.is_enabled);
+  const prices = (enabled.length ? enabled : p.variants).map((v) => v.price);
+  const images = p.images
+    .slice()
+    .sort((a, b) => Number(b.is_default) - Number(a.is_default))
+    .map((img) => img.src);
+
+  return {
+    id: p.id,
+    handle: slugify(p.title, p.id),
+    title: p.title,
+    description: p.description || "",
+    image: images[0] || "",
+    images,
+    minPrice: Math.min(...prices),
+    maxPrice: Math.max(...prices),
+    options: p.options || [],
+    variants: p.variants
+      .filter((v) => v.is_enabled)
+      .map((v) => ({
+        id: v.id,
+        title: v.title,
+        price: v.price,
+        available: v.is_available,
+        optionIds: [],
+      })),
+  };
+}
+
+// Printify variants carry their option value ids implicitly via product.variants[].id
+// matched against options[].values via the product-level variant list order from the API.
+// We recover them by cross-referencing the raw product's variants (which include this
+// mapping as parallel option arrays in some API versions); if absent we fall back to
+// parsing the variant title (e.g. "Black / M").
+function attachOptionIds(p: PrintifyProduct, store: StoreProduct): StoreProduct {
+  const valueByTitle = new Map<string, number>();
+  for (const opt of p.options) {
+    for (const val of opt.values) {
+      valueByTitle.set(val.title.toLowerCase(), val.id);
+    }
+  }
+  store.variants = store.variants.map((v) => {
+    const parts = v.title.split("/").map((s) => s.trim().toLowerCase());
+    const optionIds = parts
+      .map((part) => valueByTitle.get(part))
+      .filter((id): id is number => typeof id === "number");
+    return { ...v, optionIds };
+  });
+  return store;
+}
+
+let cachedProducts: { data: StoreProduct[]; fetchedAt: number } | null = null;
+const CACHE_MS = 60_000;
+
+export async function getProducts(): Promise<StoreProduct[]> {
+  if (cachedProducts && Date.now() - cachedProducts.fetchedAt < CACHE_MS) {
+    return cachedProducts.data;
+  }
+
+  const res = await fetch(
+    `${API_BASE}/shops/${SHOP_ID}/products.json?limit=50`,
+    {
+      headers: authHeaders(),
+      next: { revalidate: 60 },
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error(`Printify products fetch failed: ${res.status}`);
+  }
+
+  const json: PrintifyProductsResponse = await res.json();
+  const visible = json.data.filter((p) => p.visible && !p.is_locked);
+  const products = visible.map((p) => attachOptionIds(p, toStoreProduct(p)));
+
+  cachedProducts = { data: products, fetchedAt: Date.now() };
+  return products;
+}
+
+export async function getProductByHandle(
+  handle: string
+): Promise<StoreProduct | null> {
+  const products = await getProducts();
+  return products.find((p) => p.handle === handle) || null;
+}
+
+export async function getRawProduct(id: string): Promise<PrintifyProduct> {
+  const res = await fetch(`${API_BASE}/shops/${SHOP_ID}/products/${id}.json`, {
+    headers: authHeaders(),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Printify product fetch failed: ${res.status}`);
+  }
+  return res.json();
+}
+
+export interface PrintifyOrderLineItem {
+  product_id: string;
+  variant_id: number;
+  quantity: number;
+}
+
+export interface PrintifyAddress {
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone?: string;
+  country: string;
+  region?: string;
+  address1: string;
+  address2?: string;
+  city: string;
+  zip: string;
+}
+
+export async function submitOrder(params: {
+  externalId: string;
+  lineItems: PrintifyOrderLineItem[];
+  address: PrintifyAddress;
+}): Promise<{ id: string }> {
+  const res = await fetch(`${API_BASE}/shops/${SHOP_ID}/orders.json`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      external_id: params.externalId,
+      label: params.externalId,
+      line_items: params.lineItems,
+      shipping_method: 1,
+      send_shipping_notification: true,
+      address_to: params.address,
+    }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Printify order submission failed: ${res.status} ${body}`);
+  }
+
+  return res.json();
+}
