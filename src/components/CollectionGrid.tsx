@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import type { StoreProduct } from "@/lib/types";
 import { ProductCard } from "@/components/ProductCard";
 import { CATEGORIES } from "@/lib/categories";
+import { salePrice } from "@/lib/pricing";
 
 const PRICE_BUCKETS = [
   { label: "Any price", min: 0, max: Infinity },
@@ -41,7 +42,9 @@ export function CollectionGrid({
 
   const filtered = useMemo(() => {
     return products.filter((p) => {
-      if (p.maxPrice < bucket.min || p.minPrice > bucket.max) return false;
+      const saleMin = salePrice(p.minPrice);
+      const saleMax = salePrice(p.maxPrice);
+      if (saleMax < bucket.min || saleMin > bucket.max) return false;
       if (size) {
         const opt = p.options.find((o) => o.name.toLowerCase() === "sizes");
         if (!opt?.values.some((v) => v.title === size)) return false;

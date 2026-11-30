@@ -34,8 +34,8 @@ export function EmailSignupSection() {
         </p>
         {status === "done" ? (
           <p className="mt-6 text-sm font-medium">
-            You&apos;re in. Use code <strong>CyberMonday30</strong> at
-            checkout for 30% off.
+            You&apos;re in — and every price on the site is already 30% off,
+            no code needed.
           </p>
         ) : (
           <form

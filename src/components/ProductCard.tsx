@@ -2,13 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import type { StoreProduct } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
+import { salePrice } from "@/lib/pricing";
 import { WishlistButton } from "@/components/WishlistButton";
 
 export function ProductCard({ product }: { product: StoreProduct }) {
+  const minSale = salePrice(product.minPrice);
+  const maxSale = salePrice(product.maxPrice);
   const priceLabel =
-    product.minPrice === product.maxPrice
-      ? formatPrice(product.minPrice)
-      : `${formatPrice(product.minPrice)} – ${formatPrice(product.maxPrice)}`;
+    minSale === maxSale
+      ? formatPrice(minSale)
+      : `${formatPrice(minSale)} – ${formatPrice(maxSale)}`;
 
   const colorOption = product.options.find(
     (o) => o.name.toLowerCase() === "colors" || o.name.toLowerCase() === "color"
@@ -31,7 +34,14 @@ export function ProductCard({ product }: { product: StoreProduct }) {
       <h3 className="mt-3 text-sm leading-snug text-foreground">
         {product.title}
       </h3>
-      <p className="mt-1 text-sm text-muted">{priceLabel}</p>
+      <p className="mt-1 flex items-baseline gap-2 text-sm">
+        <span className="font-medium text-foreground">{priceLabel}</span>
+        <span className="text-muted line-through">
+          {minSale === maxSale
+            ? formatPrice(product.minPrice)
+            : `${formatPrice(product.minPrice)} – ${formatPrice(product.maxPrice)}`}
+        </span>
+      </p>
       {colorOption && colorOption.values.length > 1 && (
         <div className="mt-2 flex items-center gap-1.5">
           {colorOption.values.slice(0, 6).map((v) => (

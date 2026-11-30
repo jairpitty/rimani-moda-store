@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 
 const SESSION_KEY = "rimani-cyber-monday-popup-dismissed";
-const PROMO_CODE = "CyberMonday30";
 
 export function CyberMondayPopup() {
   const [open, setOpen] = useState(false);
@@ -55,17 +54,12 @@ export function CyberMondayPopup() {
 
         {status === "done" ? (
           <>
-            <p
-              className="text-2xl tracking-tight"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
+            <p className="text-2xl font-semibold tracking-tight">
               YOU&apos;RE IN
             </p>
             <p className="mt-3 text-sm text-muted">
-              Use code at checkout for 30% off your order:
-            </p>
-            <p className="mt-3 select-all border border-border bg-surface px-4 py-2 text-sm font-semibold tracking-wide">
-              {PROMO_CODE}
+              Every price on the site is already 30% off — no code needed.
+              We&apos;ll email you first when new drops land.
             </p>
             <button
               onClick={dismiss}
@@ -79,14 +73,12 @@ export function CyberMondayPopup() {
             <p className="text-xs font-medium uppercase tracking-wide text-accent">
               Cyber Monday
             </p>
-            <p
-              className="mt-2 text-3xl tracking-tight"
-              style={{ fontFamily: "var(--font-display)" }}
-            >
-              GET 30% OFF
+            <p className="mt-2 text-3xl font-semibold tracking-tight">
+              EVERYTHING IS 30% OFF
             </p>
             <p className="mt-3 text-sm text-muted">
-              Join the list for new drops and your code for 30% off today.
+              No code needed — every price on the site already reflects it.
+              Join the list for first access to new drops.
             </p>
             <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
               <input

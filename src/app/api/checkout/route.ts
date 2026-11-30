@@ -41,7 +41,10 @@ export async function POST(req: NextRequest) {
         allowed_countries: ["US", "CA"],
       },
       phone_number_collection: { enabled: true },
-      allow_promotion_codes: true,
+      // Every displayed price already reflects the storewide 30% off
+      // (see src/lib/pricing.ts) — no promo code needed, and turning this
+      // back on would let a code stack on top of an already-discounted
+      // price.
       metadata: {
         cart: JSON.stringify(printifyCart),
       },

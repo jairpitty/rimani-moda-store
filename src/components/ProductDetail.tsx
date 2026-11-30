@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { StoreProduct } from "@/lib/types";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
+import { salePrice } from "@/lib/pricing";
 
 function stripHtml(html: string) {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -37,7 +38,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
       variantId: variant.id,
       title: product.title,
       variantTitle: variant.title,
-      price: variant.price,
+      price: salePrice(variant.price),
       image: product.image,
       quantity: 1,
     });
@@ -86,8 +87,18 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           {product.title}
         </h1>
-        <p className="mt-3 text-xl font-medium text-accent">
-          {variant ? formatPrice(variant.price) : "—"}
+        <p className="mt-3 flex items-baseline gap-3">
+          <span className="text-xl font-semibold text-foreground">
+            {variant ? formatPrice(salePrice(variant.price)) : "—"}
+          </span>
+          {variant && (
+            <span className="text-base text-muted line-through">
+              {formatPrice(variant.price)}
+            </span>
+          )}
+          <span className="text-xs font-medium uppercase tracking-wide text-foreground/70">
+            30% off
+          </span>
         </p>
 
         {description && (
