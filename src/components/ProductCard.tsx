@@ -11,7 +11,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
 
   return (
     <Link href={`/products/${product.handle}`} className="group block">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-surface">
+      <div className="relative aspect-[4/5] overflow-hidden bg-surface">
         {product.image && (
           <Image
             src={product.image}
@@ -23,7 +23,9 @@ export function ProductCard({ product }: { product: StoreProduct }) {
         )}
       </div>
       <div className="mt-3 flex items-start justify-between gap-2">
-        <h3 className="text-sm font-medium leading-snug">{product.title}</h3>
+        <h3 className="text-sm font-medium leading-snug group-hover:text-accent">
+          {product.title}
+        </h3>
       </div>
       <p className="mt-1 text-sm text-muted">{priceLabel}</p>
     </Link>

@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
         allowed_countries: ["US", "CA"],
       },
       phone_number_collection: { enabled: true },
+      allow_promotion_codes: true,
       metadata: {
         cart: JSON.stringify(printifyCart),
       },

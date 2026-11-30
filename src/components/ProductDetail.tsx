@@ -53,7 +53,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
   return (
     <div className="container-page grid gap-10 py-10 sm:py-16 lg:grid-cols-2 lg:gap-16">
       <div>
-        <div className="relative aspect-square overflow-hidden rounded-xl bg-surface">
+        <div className="relative aspect-square overflow-hidden bg-surface">
           {product.images[activeImage] && (
             <Image
               src={product.images[activeImage]}
@@ -71,7 +71,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
               <button
                 key={img + i}
                 onClick={() => setActiveImage(i)}
-                className={`relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${
+                className={`relative h-20 w-20 shrink-0 overflow-hidden border-2 transition-colors ${
                   i === activeImage ? "border-accent" : "border-transparent"
                 }`}
               >
@@ -83,10 +83,13 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
       </div>
 
       <div className="flex flex-col">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h1
+          className="text-3xl tracking-tight sm:text-4xl"
+          style={{ fontFamily: "var(--font-display)" }}
+        >
           {product.title}
         </h1>
-        <p className="mt-2 text-xl font-medium text-accent">
+        <p className="mt-3 text-xl font-medium text-accent">
           {variant ? formatPrice(variant.price) : "—"}
         </p>
 
