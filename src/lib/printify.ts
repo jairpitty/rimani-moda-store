@@ -101,23 +101,36 @@ export async function getProducts(): Promise<StoreProduct[]> {
     return cachedProducts.data;
   }
 
-  const res = await fetch(
-    `${API_BASE}/shops/${SHOP_ID}/products.json?limit=50`,
-    {
-      headers: authHeaders(),
-      next: { revalidate: 60 },
-    }
-  );
-
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(
-      `Printify products fetch failed: ${res.status} ${res.statusText} ${body}`.trim()
+  // Printify paginates at 50 products per page. The catalog has grown past
+  // that, so a single-page fetch silently drops anything past #50 (e.g. an
+  // accessory product added later never reaching the storefront at all).
+  // Walk every page the shop reports until last_page is covered.
+  const allData: PrintifyProductsResponse["data"] = [];
+  let page = 1;
+  let lastPage = 1;
+  do {
+    const res = await fetch(
+      `${API_BASE}/shops/${SHOP_ID}/products.json?limit=50&page=${page}`,
+      {
+        headers: authHeaders(),
+        next: { revalidate: 60 },
+      }
     );
-  }
 
-  const json: PrintifyProductsResponse = await res.json();
-  const visible = json.data.filter((p) => p.visible && !p.is_locked);
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(
+        `Printify products fetch failed: ${res.status} ${res.statusText} ${body}`.trim()
+      );
+    }
+
+    const json: PrintifyProductsResponse = await res.json();
+    allData.push(...json.data);
+    lastPage = json.last_page || 1;
+    page += 1;
+  } while (page <= lastPage);
+
+  const visible = allData.filter((p) => p.visible && !p.is_locked);
   const products = visible.map((p) => attachOptionIds(p, toStoreProduct(p)));
 
   cachedProducts = { data: products, fetchedAt: Date.now() };

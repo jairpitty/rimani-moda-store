@@ -12,10 +12,11 @@ import { getProducts } from "@/lib/printify";
 export async function GET(req: Request) {
   const url = new URL(req.url);
   if (url.searchParams.get("raw") === "1") {
+    const page = url.searchParams.get("page") || "1";
     const token = process.env.PRINTIFY_API_TOKEN;
     const shopId = process.env.PRINTIFY_SHOP_ID || "5074343";
     const res = await fetch(
-      `https://api.printify.com/v1/shops/${shopId}/products.json?limit=50`,
+      `https://api.printify.com/v1/shops/${shopId}/products.json?limit=50&page=${page}`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
     const json = await res.json();
