@@ -31,6 +31,16 @@ export const CUSTOM_HERO_IMAGES: Record<string, string> = {
   "6a4877c4238fda116e06bac4": "/product-photos/argentina-goat-10-jersey.png",
   // Yemaya Graphic Sweatshirt – "Destino 10" Spiritual Ocean Crewneck
   "6a12628fcec122dd1c0a0877": "/product-photos/yemaya-destino-10-sweatshirt.png",
+  // Bella Fuego | Flame Skater Dress — Rimani Moda
+  "6ae6cce2bdc68f81c20f1d3d": "/product-photos/flame-skater-dress.png",
+  // Bella Fuego | Fire & Water One-Piece Swimsuit — Rimani Moda
+  "6ae6cc51bdc68f81c20f1cd6": "/product-photos/fire-water-swimsuit.png",
+  // Brasil Collection Rimani Moda (AOP)
+  "6a473ed28ccb03330c0bd277": "/product-photos/brasil-collection-aop.png",
+  // Mexico Heritage Crop Tee (AOP)
+  "6a40a8dfa7caa8b5d009a07c": "/product-photos/mexico-heritage-crop-tee.png",
+  // Rimani Heritage Collection™ | Mexico 1986 Aztec Edition Crop Tee
+  "6a39fc7e60b002b11f0554d5": "/product-photos/mexico-1986-aztec-crop-tee.png",
 };
 
 export function getCustomHeroImage(productId: string): string | null {
