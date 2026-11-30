@@ -37,7 +37,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "holiday",
     label: "Holiday",
-    match: /christmas|xmas|claus|elf|friendsmas|tamales y christmas|feline festive/i,
+    match: /christmas|xmas|claus|elf|friendsmas|tamales y christmas|feline festive|ornament/i,
   },
   {
     slug: "accessories",
