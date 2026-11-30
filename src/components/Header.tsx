@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 
@@ -9,11 +10,15 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <div className="container-page flex h-16 items-center justify-between">
-        <Link
-          href="/"
-          className="font-mono text-lg font-bold tracking-tight uppercase"
-        >
-          Rimani <span className="text-accent">Moda</span>
+        <Link href="/" className="flex items-center" aria-label="Rimani Moda">
+          <Image
+            src="/rimani-moda-logo.png"
+            alt="Rimani Moda"
+            width={2172}
+            height={724}
+            priority
+            className="h-8 w-auto sm:h-9"
+          />
         </Link>
 
         <nav className="hidden items-center gap-8 text-sm font-medium sm:flex">

@@ -3,7 +3,7 @@
 :root {
   --background: #ffffff;
   --foreground: #0a0a0a;
-  --accent: #ff2d78; /* Rimani Moda fuchsia, matches the crown logo */
+  --accent: #97004b; /* sampled from the crown in the real logo */
   --accent-ink: #ffffff;
   --muted: #6b6b6b;
   --border: #e5e5e5;
