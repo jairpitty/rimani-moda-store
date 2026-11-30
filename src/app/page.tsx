@@ -62,12 +62,21 @@ export default async function Home() {
 
   // One representative product image per nav category, for the visual
   // collection tiles — falls back to nothing (tile still links out) if a
-  // category has no catalog matches yet.
+  // category has no catalog matches yet. A product can match more than one
+  // category (e.g. a Fuego sports bra also matches "Women"), so always
+  // taking each category's first match can show the same model's photo in
+  // two tiles. Walk each category's list and skip any image already used
+  // by an earlier tile, so all four collection tiles show different photos.
+  const usedTileImages = new Set<string>();
   const tileImages = Object.fromEntries(
-    CATEGORIES.map((c) => [
-      c.slug,
-      productsForCategory(c.slug, products)[0]?.image || "",
-    ])
+    CATEGORIES.map((c) => {
+      const candidates = productsForCategory(c.slug, products);
+      const pick =
+        candidates.find((p) => p.image && !usedTileImages.has(p.image)) ||
+        candidates[0];
+      if (pick?.image) usedTileImages.add(pick.image);
+      return [c.slug, pick?.image || ""];
+    })
   );
 
   return (
