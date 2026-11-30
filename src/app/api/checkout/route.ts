@@ -17,6 +17,12 @@ export async function POST(req: NextRequest) {
 
     const stripe = getStripe();
 
+    // Stripe requires absolute image URLs. Our own hero photos are stored
+    // as relative paths (e.g. /product-photos/x.png) — only Printify's own
+    // CDN images are already absolute, so only those can be passed through.
+    const absoluteImage = (url: string | undefined) =>
+      url && /^https?:\/\//.test(url) ? url : undefined;
+
     // Keep only what the webhook needs to submit the Printify order later.
     const printifyCart = lines.map((l) => ({
       productId: l.productId,
@@ -33,7 +39,7 @@ export async function POST(req: NextRequest) {
           unit_amount: l.price,
           product_data: {
             name: `${l.title} — ${l.variantTitle}`,
-            images: l.image ? [l.image] : undefined,
+            images: absoluteImage(l.image) ? [absoluteImage(l.image)!] : undefined,
           },
         },
       })),
