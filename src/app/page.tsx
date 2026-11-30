@@ -59,8 +59,6 @@ export default async function Home() {
   const holiday = productsForCategory("holiday", products);
   const bestSellers = sortByNewest(products).slice(-8).reverse();
 
-  const heroProduct = products[0];
-
   // One representative product image per nav category, for the visual
   // collection tiles — falls back to nothing (tile still links out) if a
   // category has no catalog matches yet.
@@ -74,35 +72,37 @@ export default async function Home() {
   return (
     <div>
       {/* Full-width editorial campaign */}
-      <section className="relative flex h-[520px] items-end overflow-hidden bg-ink-soft sm:h-[640px]">
-        {heroProduct?.image && (
-          <Image
-            src={heroProduct.image}
-            alt=""
-            fill
-            sizes="100vw"
-            priority
-            className="object-cover"
-          />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-        <div className="container-page relative z-10 pb-14 sm:pb-20">
-          <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-background/80">
-            Rimani Moda
-          </p>
-          <h1 className="max-w-2xl text-4xl font-semibold leading-[1.05] tracking-tight text-background sm:text-6xl">
-            Wear Your Culture
-          </h1>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-background/85 sm:text-base">
-            Original designs, individual identity — made to order, one piece
-            at a time.
-          </p>
-          <Link
-            href="/collections/new-arrivals"
-            className="mt-7 inline-flex items-center gap-2 bg-background px-7 py-3.5 text-sm font-medium text-foreground transition-opacity hover:opacity-85"
-          >
-            Shop new arrivals
-          </Link>
+      <section className="relative flex h-[460px] items-center overflow-hidden bg-ink-soft sm:h-[560px] lg:h-[640px]">
+        <Image
+          src="/hero/homepage-banner.png"
+          alt=""
+          fill
+          sizes="100vw"
+          priority
+          className="object-cover object-[32%_center] sm:object-center"
+        />
+        {/* Darkens the left third a touch more on small screens, where the
+            built-in gradient in the source photo gets cropped tighter. */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/10 to-transparent sm:from-black/35" />
+        <div className="container-page relative z-10">
+          <div className="max-w-xs sm:max-w-sm">
+            <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-background/80">
+              Rimani Moda
+            </p>
+            <h1 className="text-3xl font-bold uppercase leading-[1.05] tracking-tight text-background sm:text-5xl">
+              This is your culture
+            </h1>
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-background/85 sm:text-base">
+              Original streetwear made for the culture — new drops, made to
+              order, every season.
+            </p>
+            <Link
+              href="/collections/new-arrivals"
+              className="mt-7 inline-flex items-center gap-2 bg-background px-7 py-3.5 text-sm font-medium text-foreground transition-opacity hover:opacity-85"
+            >
+              Shop New Arrivals
+            </Link>
+          </div>
         </div>
       </section>
 
