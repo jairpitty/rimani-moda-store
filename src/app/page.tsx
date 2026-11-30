@@ -84,7 +84,7 @@ export default async function Home() {
         {/* Darkens the left third a touch more on small screens, where the
             built-in gradient in the source photo gets cropped tighter. */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/10 to-transparent sm:from-black/35" />
-        <div className="container-page relative z-10">
+        <div className="relative z-10 w-full pl-6 sm:pl-10 lg:pl-16">
           <div className="max-w-xs sm:max-w-sm">
             <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-background/80">
               Rimani Moda
