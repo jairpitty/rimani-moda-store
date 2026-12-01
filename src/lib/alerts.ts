@@ -13,12 +13,20 @@ export async function sendOrderFailureAlert(details: {
   error: string;
   cartSummary: string;
   addressSummary: string;
+  // "verification" = we could not confirm whether Printify already has this
+  // order, so we deliberately did NOT submit it (prevents duplicate charges).
+  kind?: "submit_failed" | "verification";
 }): Promise<{ sent: boolean; reason?: string }> {
-  const subject = `ACTION NEEDED: paid order not sent to Printify (${details.sessionId.slice(-10)})`;
+  const verification = details.kind === "verification";
+  const subject = verification
+    ? `ACTION NEEDED: paid order on hold, could not verify with Printify (${details.sessionId.slice(-10)})`
+    : `ACTION NEEDED: paid order not sent to Printify (${details.sessionId.slice(-10)})`;
   const total =
     details.amountTotal != null ? `$${(details.amountTotal / 100).toFixed(2)}` : "unknown";
   const text = [
-    "A customer paid on rimanimoda.net but the order did not reach Printify.",
+    verification
+      ? "A customer paid on rimanimoda.net. We could not confirm whether Printify already has this order, so it was NOT submitted again (to avoid a duplicate production charge). Stripe will keep retrying the check."
+      : "A customer paid on rimanimoda.net but the order did not reach Printify.",
     "",
     `Order number (Stripe session): ${details.sessionId}`,
     `Payment status: ${details.paymentStatus}`,
@@ -31,14 +39,22 @@ export async function sendOrderFailureAlert(details: {
     "Ship to:",
     details.addressSummary,
     "",
-    "Error from Printify:",
+    verification ? "Why it is on hold:" : "Error from Printify:",
     details.error,
     "",
     "What to do:",
+    ...(verification
+      ? [
+          "1. In Printify, search Orders for the Stripe session ID above. If it is there, do nothing; the order is fine.",
+          "2. If it is NOT there, wait for the next automatic retry, or create the order by hand in Printify with the items and address above, using the session ID as the external ID.",
+          "3. Do not create it by hand if it is already in Printify.",
+        ]
+      : [
     "1. Stripe will retry this order automatically for a while. Check the Vercel logs and the Stripe webhook page first; it may already have gone through.",
     "2. In Printify, search Orders for the Stripe session ID above. If it is there, do nothing.",
     "3. If it is not there, create the order by hand in Printify with the items and address above, and use the session ID as the external ID.",
     "4. If the error says a product or variant is unavailable, refund the payment in Stripe and email the customer.",
+        ]),
   ].join("\n");
 
   console.error("ORDER FAILURE ALERT", subject, text);

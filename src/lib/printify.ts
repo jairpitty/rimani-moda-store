@@ -190,6 +190,9 @@ export async function submitOrder(params: {
       send_shipping_notification: true,
       address_to: params.address,
     }),
+    // A timeout leaves the outcome unknown; the next webhook retry verifies
+    // with Printify before submitting again, so this cannot duplicate.
+    signal: AbortSignal.timeout(25_000),
   });
 
   if (!res.ok) {
@@ -246,24 +249,71 @@ export async function calculateShipping(
 // Looks for an existing Printify order created for this Stripe session
 // (we send the session ID as external_id). Used to stop a repeated Stripe
 // webhook from creating a second order. Returns null if none is found.
-export async function findOrderByExternalId(
-  externalId: string
-): Promise<{ id: string } | null> {
-  for (let page = 1; page <= 3; page++) {
+export type OrderLookup =
+  | { status: "found"; id: string }
+  | { status: "not_found" } // definitive: the whole relevant history was checked
+  | { status: "uncertain"; reason: string }; // could not prove either way
+
+const LOOKUP_MAX_PAGES = 10; // 500 most recent orders
+const LOOKUP_ATTEMPTS = 3;
+
+async function lookupOnce(
+  externalId: string,
+  sessionCreatedMs: number | null
+): Promise<OrderLookup> {
+  for (let page = 1; page <= LOOKUP_MAX_PAGES; page++) {
     const res = await fetch(
       `${API_BASE}/shops/${SHOP_ID}/orders.json?limit=50&page=${page}`,
-      { headers: authHeaders(), cache: "no-store" }
+      { headers: authHeaders(), cache: "no-store", signal: AbortSignal.timeout(10_000) }
     );
     if (!res.ok) {
-      throw new Error(`Printify order lookup failed: ${res.status}`);
+      return { status: "uncertain", reason: `Printify order lookup returned ${res.status}` };
     }
     const json = (await res.json()) as {
-      data?: { id: string; external_id?: string }[];
+      data?: { id: string; external_id?: string; created_at?: string }[];
       last_page?: number;
     };
-    const hit = json.data?.find((o) => o.external_id === externalId);
-    if (hit) return { id: hit.id };
-    if (!json.last_page || page >= json.last_page) break;
+    if (!Array.isArray(json.data)) {
+      return { status: "uncertain", reason: "Printify order lookup returned an unexpected response" };
+    }
+    const hit = json.data.find((o) => o.external_id === externalId);
+    if (hit) return { status: "found", id: hit.id };
+
+    // Whole list exhausted: definitive.
+    if (!json.last_page || page >= json.last_page) return { status: "not_found" };
+
+    // Newest-first list: once we are past the time the checkout was created,
+    // an order for this session cannot exist further down. Only trusted when
+    // the page is verifiably sorted newest-first.
+    const times = json.data
+      .map((o) => (o.created_at ? Date.parse(o.created_at) : NaN))
+      .filter((t) => !Number.isNaN(t));
+    if (sessionCreatedMs && times.length === json.data.length && times.length > 1) {
+      const sortedNewestFirst = times.every((t, i) => i === 0 || times[i - 1] >= t);
+      const oldest = times[times.length - 1];
+      if (sortedNewestFirst && oldest < sessionCreatedMs - 60 * 60 * 1000) {
+        return { status: "not_found" };
+      }
+    }
   }
-  return null;
+  return { status: "uncertain", reason: `Order not found in the ${LOOKUP_MAX_PAGES * 50} most recent Printify orders; could not check further back` };
+}
+
+// Fails closed: any error, odd response or incomplete scan is "uncertain",
+// never "not_found". Retries with a short pause before giving up.
+export async function verifyOrderByExternalId(
+  externalId: string,
+  sessionCreatedMs: number | null
+): Promise<OrderLookup> {
+  let last: OrderLookup = { status: "uncertain", reason: "not attempted" };
+  for (let attempt = 1; attempt <= LOOKUP_ATTEMPTS; attempt++) {
+    try {
+      last = await lookupOnce(externalId, sessionCreatedMs);
+    } catch (err) {
+      last = { status: "uncertain", reason: `Printify order lookup failed: ${String(err).slice(0, 150)}` };
+    }
+    if (last.status !== "uncertain") return last;
+    if (attempt < LOOKUP_ATTEMPTS) await new Promise((r) => setTimeout(r, attempt * 1500));
+  }
+  return last;
 }
