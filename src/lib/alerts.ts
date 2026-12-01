@@ -1,0 +1,67 @@
+import "server-only";
+
+// Emails the store owner when a paid order could not be sent to Printify.
+// Uses Resend's HTTP API (no extra package). Needs two env vars in Vercel:
+//   RESEND_API_KEY  - API key from resend.com (free tier is enough)
+//   ALERT_EMAIL_TO  - the address that should receive alerts
+// Without them the alert is only written to the Vercel logs.
+export async function sendOrderFailureAlert(details: {
+  sessionId: string;
+  paymentStatus: string;
+  amountTotal: number | null;
+  customerEmail: string | null;
+  error: string;
+  cartSummary: string;
+  addressSummary: string;
+}) {
+  const subject = `ACTION NEEDED: paid order not sent to Printify (${details.sessionId.slice(-10)})`;
+  const total =
+    details.amountTotal != null ? `$${(details.amountTotal / 100).toFixed(2)}` : "unknown";
+  const text = [
+    "A customer paid on rimanimoda.net but the order did not reach Printify.",
+    "",
+    `Order number (Stripe session): ${details.sessionId}`,
+    `Payment status: ${details.paymentStatus}`,
+    `Amount paid: ${total}`,
+    `Customer email: ${details.customerEmail ?? "unknown"}`,
+    "",
+    "Items:",
+    details.cartSummary,
+    "",
+    "Ship to:",
+    details.addressSummary,
+    "",
+    "Error from Printify:",
+    details.error,
+    "",
+    "What to do:",
+    "1. Stripe will retry this order automatically for a while. Check the Vercel logs and the Stripe webhook page first; it may already have gone through.",
+    "2. In Printify, search Orders for the Stripe session ID above. If it is there, do nothing.",
+    "3. If it is not there, create the order by hand in Printify with the items and address above, and use the session ID as the external ID.",
+    "4. If the error says a product or variant is unavailable, refund the payment in Stripe and email the customer.",
+  ].join("\n");
+
+  console.error("ORDER FAILURE ALERT", subject, text);
+
+  const key = process.env.RESEND_API_KEY;
+  const to = process.env.ALERT_EMAIL_TO;
+  if (!key || !to) {
+    console.error("Alert email not sent: RESEND_API_KEY or ALERT_EMAIL_TO is not set");
+    return;
+  }
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.ALERT_EMAIL_FROM || "Rimani Moda Alerts <onboarding@resend.dev>",
+        to: [to],
+        subject,
+        text,
+      }),
+    });
+    if (!res.ok) console.error("Alert email failed", res.status, await res.text());
+  } catch (err) {
+    console.error("Alert email threw", err);
+  }
+}

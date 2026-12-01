@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
-import { submitOrder } from "@/lib/printify";
+import { submitOrder, findOrderByExternalId } from "@/lib/printify";
+import { sendOrderFailureAlert } from "@/lib/alerts";
 
 export async function POST(req: NextRequest) {
   const signature = req.headers.get("stripe-signature");
@@ -41,13 +42,36 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ received: true });
       }
 
+      // Only fulfil paid sessions.
+      if (full.payment_status !== "paid") {
+        console.error("Session not paid, skipping", session.id, full.payment_status);
+        return NextResponse.json({ received: true });
+      }
+
+      // Duplicate protection: a repeated webhook must never create a second order.
+      if (full.metadata?.printify_order_id) {
+        return NextResponse.json({ received: true, duplicate: true });
+      }
+      try {
+        const existing = await findOrderByExternalId(session.id);
+        if (existing) {
+          await stripe.checkout.sessions
+            .update(session.id, { metadata: { printify_order_id: existing.id } })
+            .catch(() => undefined);
+          return NextResponse.json({ received: true, duplicate: true });
+        }
+      } catch (lookupErr) {
+        // Never lose a paid order because the lookup failed.
+        console.error("Printify duplicate lookup failed, continuing", lookupErr);
+      }
+
       const details = full.customer_details;
       const shipping = full.collected_information?.shipping_details;
       const address = shipping?.address || details?.address;
       const fullName = shipping?.name || details?.name || "Customer";
       const [firstName, ...rest] = fullName.split(" ");
 
-      await submitOrder({
+      const created = await submitOrder({
         externalId: session.id,
         lineItems: cart.map((c) => ({
           product_id: c.productId,
@@ -67,8 +91,23 @@ export async function POST(req: NextRequest) {
           zip: address?.postal_code || "",
         },
       });
+
+      await stripe.checkout.sessions
+        .update(session.id, { metadata: { printify_order_id: created.id } })
+        .catch((e) => console.error("Could not record Printify order id", e));
     } catch (err) {
       console.error("Failed to submit Printify order", err);
+      await sendOrderFailureAlert({
+        sessionId: session.id,
+        paymentStatus: session.payment_status,
+        amountTotal: session.amount_total,
+        customerEmail: session.customer_details?.email ?? null,
+        error: err instanceof Error ? err.message : String(err),
+        cartSummary: (session.metadata?.cart || "[]"),
+        addressSummary: JSON.stringify(
+          session.collected_information?.shipping_details ?? session.customer_details?.address ?? {}
+        ),
+      }).catch(() => undefined);
       // Return 500 so Stripe retries the webhook rather than silently losing the order.
       return NextResponse.json(
         { error: "Order submission failed" },

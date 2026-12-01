@@ -242,3 +242,28 @@ export async function calculateShipping(
   }
   return json.standard;
 }
+
+// Looks for an existing Printify order created for this Stripe session
+// (we send the session ID as external_id). Used to stop a repeated Stripe
+// webhook from creating a second order. Returns null if none is found.
+export async function findOrderByExternalId(
+  externalId: string
+): Promise<{ id: string } | null> {
+  for (let page = 1; page <= 3; page++) {
+    const res = await fetch(
+      `${API_BASE}/shops/${SHOP_ID}/orders.json?limit=50&page=${page}`,
+      { headers: authHeaders(), cache: "no-store" }
+    );
+    if (!res.ok) {
+      throw new Error(`Printify order lookup failed: ${res.status}`);
+    }
+    const json = (await res.json()) as {
+      data?: { id: string; external_id?: string }[];
+      last_page?: number;
+    };
+    const hit = json.data?.find((o) => o.external_id === externalId);
+    if (hit) return { id: hit.id };
+    if (!json.last_page || page >= json.last_page) break;
+  }
+  return null;
+}
