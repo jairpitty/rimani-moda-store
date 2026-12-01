@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
 import { submitOrder, findOrderByExternalId } from "@/lib/printify";
 import { sendOrderFailureAlert } from "@/lib/alerts";
+import { claimSession } from "@/lib/order-claim";
 
 export async function POST(req: NextRequest) {
   const signature = req.headers.get("stripe-signature");
@@ -63,6 +64,14 @@ export async function POST(req: NextRequest) {
       } catch (lookupErr) {
         // Never lose a paid order because the lookup failed.
         console.error("Printify duplicate lookup failed, continuing", lookupErr);
+      }
+
+      // Atomic claim: only one delivery may submit this order at a time.
+      const claim = await claimSession(stripe, session.id);
+      if (claim.status === "in_progress") {
+        // Another delivery is submitting it. 500 makes Stripe retry later,
+        // when printify_order_id will be set (skip) or the claim is stale.
+        return NextResponse.json({ error: "Order in progress" }, { status: 500 });
       }
 
       const details = full.customer_details;

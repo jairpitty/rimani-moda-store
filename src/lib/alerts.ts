@@ -13,7 +13,7 @@ export async function sendOrderFailureAlert(details: {
   error: string;
   cartSummary: string;
   addressSummary: string;
-}) {
+}): Promise<{ sent: boolean; reason?: string }> {
   const subject = `ACTION NEEDED: paid order not sent to Printify (${details.sessionId.slice(-10)})`;
   const total =
     details.amountTotal != null ? `$${(details.amountTotal / 100).toFixed(2)}` : "unknown";
@@ -47,7 +47,7 @@ export async function sendOrderFailureAlert(details: {
   const to = process.env.ALERT_EMAIL_TO;
   if (!key || !to) {
     console.error("Alert email not sent: RESEND_API_KEY or ALERT_EMAIL_TO is not set");
-    return;
+    return { sent: false, reason: "RESEND_API_KEY or ALERT_EMAIL_TO is not set" };
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -60,8 +60,14 @@ export async function sendOrderFailureAlert(details: {
         text,
       }),
     });
-    if (!res.ok) console.error("Alert email failed", res.status, await res.text());
+    if (!res.ok) {
+      const body = await res.text();
+      console.error("Alert email failed", res.status, body);
+      return { sent: false, reason: `Resend ${res.status}: ${body.slice(0, 200)}` };
+    }
+    return { sent: true };
   } catch (err) {
     console.error("Alert email threw", err);
+    return { sent: false, reason: String(err).slice(0, 200) };
   }
 }
