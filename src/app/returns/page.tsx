@@ -43,38 +43,96 @@ export default function ShippingReturnsPage() {
       <h2 className="mt-12 text-xl font-medium">Shipping</h2>
 
       <H2>Where we ship</H2>
-      <P>We ship to the United States and Canada.</P>
+      <P>
+        We ship to the 50 United States, Washington D.C. and Canada. We
+        can&apos;t ship yet to Puerto Rico, Guam, the U.S. Virgin Islands,
+        American Samoa, the Northern Mariana Islands, or military (APO/FPO/DPO)
+        addresses.
+      </P>
 
-      <H2>Processing and delivery times</H2>
+      <H2>Production and delivery times</H2>
+      <P>
+        Delivery has two stages. Production is the time it takes to make your
+        order and hand it to the carrier. Transit is the time the carrier then
+        takes to deliver it. Your total wait is both added together.
+      </P>
       <UL>
         <li>
-          <strong className="font-medium text-foreground">Production:</strong>{" "}
+          <strong className="font-medium text-foreground">
+            Production (until it ships):
+          </strong>{" "}
           your order is made after you place it and ships in 3–7 business days.
         </li>
         <li>
           <strong className="font-medium text-foreground">
-            Delivery within the United States:
+            Transit within the United States:
           </strong>{" "}
-          typically 2–5 business days after it ships, so most US orders arrive
-          about 5–12 business days after ordering.
+          2–5 business days after it ships for most items. Swimwear and snapback
+          hats can take 5–15 business days. Ornaments, Knox Velar items, sports
+          bras and yoga shorts can take 7–15 business days.
         </li>
         <li>
           <strong className="font-medium text-foreground">
-            Delivery to Canada:
+            Transit to Alaska and Hawaii:
           </strong>{" "}
-          typically 10–30 business days after it ships.
+          can take an additional 7–12 business days.
+        </li>
+        <li>
+          <strong className="font-medium text-foreground">
+            Transit to Canada:
+          </strong>{" "}
+          10–30 business days after it ships for most items. Some items arrive
+          faster, in 5–15 business days.
         </li>
       </UL>
       <P>
-        These are estimates. Busy periods such as the holidays can add time.
-        Business days are Monday to Friday, excluding public holidays.
+        For most US orders that means delivery about 5–12 business days after
+        you order. These are estimates, not guarantees. Busy periods such as the
+        holidays can add time. Business days are Monday to Friday, excluding
+        public holidays.
       </P>
 
       <H2>Shipping cost</H2>
       <P>
-        Shipping is charged at standard rates based on the items in your order
-        and where they&apos;re going. You&apos;ll see the exact shipping cost
-        in your cart and at checkout before you pay.
+        Shipping is one flat &quot;Standard shipping&quot; charge per order. It
+        depends on the items in your cart and on whether you&apos;re shipping to
+        the United States or Canada. You&apos;ll see the exact amount in your
+        cart and again at checkout before you pay. It&apos;s the same for every
+        US state, including Alaska and Hawaii, and for every Canadian province.
+      </P>
+      <UL>
+        <li>
+          <strong className="font-medium text-foreground">
+            One item, United States:
+          </strong>{" "}
+          $5.35 to $12.19 depending on the product. A crew tee ships for $5.35,
+          and hoodies and sweatshirts run about $9 to $11.
+        </li>
+        <li>
+          <strong className="font-medium text-foreground">
+            One item, Canada:
+          </strong>{" "}
+          $3.69 to $17.69 depending on the product. A crew tee ships for $9.69.
+        </li>
+        <li>
+          <strong className="font-medium text-foreground">
+            Adding more of the same item:
+          </strong>{" "}
+          each extra item adds $0.99 to $9.99 in the United States and $1.99 to
+          $11.09 to Canada, depending on the product.
+        </li>
+        <li>
+          <strong className="font-medium text-foreground">
+            Ornament multi-packs:
+          </strong>{" "}
+          priced by pack size, up to $24.39 in the United States and $30.89 to
+          Canada for the 20-pack.
+        </li>
+      </UL>
+      <P>
+        Carts with different products are priced together, so the shipping
+        charge isn&apos;t a simple sum of each item&apos;s amount. All amounts
+        are in US dollars.
       </P>
 
       <H2>Tracking and multiple packages</H2>
