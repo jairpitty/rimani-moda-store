@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Printify's real shipping cost for this cart and destination.
-    const shippingCents = await shippingForCart(lines, country);
+    const shippingCents = await shippingForCart(lines, country, zip);
 
     const origin =
       req.headers.get("origin") ||

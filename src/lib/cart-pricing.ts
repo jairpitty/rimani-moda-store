@@ -37,7 +37,8 @@ export async function priceCart(lines: CartLine[]): Promise<PricedLine[] | null>
 
 export async function shippingForCart(
   lines: PricedLine[],
-  country: ShipCountry
+  country: ShipCountry,
+  zip?: string
 ): Promise<number> {
   return calculateShipping(
     lines.map((l) => ({
@@ -45,6 +46,7 @@ export async function shippingForCart(
       variantId: l.variantId,
       quantity: l.quantity,
     })),
-    country
+    country,
+    zip
   );
 }
