@@ -32,6 +32,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link href="/returns" className="hover:text-foreground">
+                Returns &amp; Refunds
+              </Link>
+            </li>
+            <li>
               <a href="mailto:support@rimanimoda.net" className="hover:text-foreground">
                 Contact
               </a>
