@@ -47,6 +47,10 @@ export function checkDestination(d: Destination): DestinationCheck {
     return { ok: false, reason: `Unsupported US state/territory: ${state}` };
   }
   const digits = (d.zip || "").replace(/\D/g, "");
+  // 96799 is American Samoa, inside Hawaii's 967 range, so it needs its own rule.
+  if (digits.length >= 5 && digits.slice(0, 5) === "96799") {
+    return { ok: false, reason: "Unsupported ZIP code area: 96799" };
+  }
   if (digits.length >= 3 && blockedZipPrefix(Number(digits.slice(0, 3)))) {
     return { ok: false, reason: `Unsupported ZIP code area: ${digits.slice(0, 5)}` };
   }
