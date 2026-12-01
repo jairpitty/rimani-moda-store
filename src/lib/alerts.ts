@@ -15,16 +15,21 @@ export async function sendOrderFailureAlert(details: {
   addressSummary: string;
   // "verification" = we could not confirm whether Printify already has this
   // order, so we deliberately did NOT submit it (prevents duplicate charges).
-  kind?: "submit_failed" | "verification";
+  kind?: "submit_failed" | "verification" | "unsupported_destination";
 }): Promise<{ sent: boolean; reason?: string }> {
   const verification = details.kind === "verification";
-  const subject = verification
+  const territory = details.kind === "unsupported_destination";
+  const subject = territory
+    ? `ACTION NEEDED: paid order to unsupported address, NOT sent to Printify (${details.sessionId.slice(-10)})`
+    : verification
     ? `ACTION NEEDED: paid order on hold, could not verify with Printify (${details.sessionId.slice(-10)})`
     : `ACTION NEEDED: paid order not sent to Printify (${details.sessionId.slice(-10)})`;
   const total =
     details.amountTotal != null ? `$${(details.amountTotal / 100).toFixed(2)}` : "unknown";
   const text = [
-    verification
+    territory
+      ? "A customer paid on rimanimoda.net but entered a delivery address we do not ship to (US territory, military address or other unsupported destination). The order was deliberately NOT sent to Printify because shipping there costs far more than the customer paid."
+      : verification
       ? "A customer paid on rimanimoda.net. We could not confirm whether Printify already has this order, so it was NOT submitted again (to avoid a duplicate production charge). Stripe will keep retrying the check."
       : "A customer paid on rimanimoda.net but the order did not reach Printify.",
     "",
@@ -39,11 +44,16 @@ export async function sendOrderFailureAlert(details: {
     "Ship to:",
     details.addressSummary,
     "",
-    verification ? "Why it is on hold:" : "Error from Printify:",
+    verification || territory ? "Why it is on hold:" : "Error from Printify:",
     details.error,
     "",
     "What to do:",
-    ...(verification
+    ...(territory
+      ? [
+          "1. Do NOT create this order in Printify.",
+          "2. Email the customer, then refund the payment in Stripe (Stripe does not return its processing fee), or agree a corrected shipping charge with them first.",
+        ]
+      : verification
       ? [
           "1. In Printify, search Orders for the Stripe session ID above. If it is there, do nothing; the order is fine.",
           "2. If it is NOT there, wait for the next automatic retry, or create the order by hand in Printify with the items and address above, using the session ID as the external ID.",

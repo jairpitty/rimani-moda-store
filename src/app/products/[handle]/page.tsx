@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductByHandle, getProducts } from "@/lib/printify";
 import { ProductDetail } from "@/components/ProductDetail";
-import { salePrice } from "@/lib/pricing";
+import { saleRange } from "@/lib/pricing";
 
 export const revalidate = 60;
 
@@ -47,8 +47,8 @@ export default async function ProductPage(
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "USD",
-      lowPrice: (salePrice(product.minPrice) / 100).toFixed(2),
-      highPrice: (salePrice(product.maxPrice) / 100).toFixed(2),
+      lowPrice: (saleRange(product).min / 100).toFixed(2),
+      highPrice: (saleRange(product).max / 100).toFixed(2),
       availability: "https://schema.org/InStock",
       url: `https://rimanimoda.net/products/${product.handle}`,
     },

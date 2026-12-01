@@ -5,6 +5,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
+import {
+  UNSUPPORTED_DESTINATION_MESSAGE,
+  checkDestination,
+  isValidUsZip,
+} from "@/lib/territory";
 
 export default function CartPage() {
   const { lines, subtotal, updateQuantity, removeLine } = useCart();
@@ -13,6 +18,13 @@ export default function CartPage() {
   const [country, setCountry] = useState<"US" | "CA">("US");
   const [shipping, setShipping] = useState<number | null>(null);
   const [shippingError, setShippingError] = useState(false);
+  const [zip, setZip] = useState("");
+
+  // Message before payment: territories and military addresses are refused
+  // here and again by the server (and the order webhook) so it cannot be
+  // bypassed from this page.
+  const blocked = country === "US" && !checkDestination({ country, zip }).ok;
+  const zipReady = country !== "US" || isValidUsZip(zip);
 
   // Printify's real shipping cost for this cart, recalculated when the cart
   // or destination changes.
@@ -47,11 +59,17 @@ export default function CartPage() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines, country }),
+        body: JSON.stringify({ lines, country, zip }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
-        throw new Error(data.error || "Checkout failed");
+        setError(
+          data.code === "unsupported_destination" || data.code === "zip_required"
+            ? data.error
+            : "Something went wrong starting checkout. Please try again."
+        );
+        setLoading(false);
+        return;
       }
       window.location.href = data.url;
     } catch {
@@ -145,6 +163,25 @@ export default function CartPage() {
               <option value="CA">Canada</option>
             </select>
           </label>
+          {country === "US" && (
+            <label className="mt-3 flex items-center justify-between text-sm">
+              <span className="text-muted">ZIP code</span>
+              <input
+                value={zip}
+                onChange={(e) => setZip(e.target.value.slice(0, 10))}
+                inputMode="numeric"
+                autoComplete="postal-code"
+                placeholder="77002"
+                aria-invalid={blocked}
+                className="w-24 rounded-md border border-border bg-background px-2 py-1 text-right text-sm"
+              />
+            </label>
+          )}
+          {blocked && (
+            <p role="alert" className="mt-3 text-xs text-red-600">
+              {UNSUPPORTED_DESTINATION_MESSAGE}
+            </p>
+          )}
           <div className="mt-3 flex items-center justify-between text-sm">
             <span className="text-muted">Shipping</span>
             <span className="font-medium">
@@ -164,12 +201,15 @@ export default function CartPage() {
           <p className="mt-1 text-xs text-muted">
             Shipping is the standard rate for your order and destination.
           </p>
+          {country === "US" && !zipReady && !blocked && (
+            <p className="mt-1 text-xs text-muted">Enter your ZIP code to continue.</p>
+          )}
 
           {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
 
           <button
             onClick={handleCheckout}
-            disabled={loading || shipping === null}
+            disabled={loading || shipping === null || blocked || !zipReady}
             className="mt-6 w-full rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-opacity hover:opacity-85 disabled:opacity-50"
           >
             {loading ? "Redirecting…" : "Checkout"}

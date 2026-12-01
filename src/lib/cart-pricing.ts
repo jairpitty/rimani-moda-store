@@ -29,7 +29,7 @@ export async function priceCart(lines: CartLine[]): Promise<PricedLine[] | null>
       quantity: qty,
       title: product.title,
       variantTitle: variant.title,
-      price: salePrice(variant.price),
+      price: salePrice(variant.price, product.id, variant.title),
     });
   }
   return priced;

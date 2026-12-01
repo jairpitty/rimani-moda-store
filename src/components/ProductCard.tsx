@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import type { StoreProduct } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
-import { DISCOUNT_RATE, salePrice } from "@/lib/pricing";
+import { productDiscount, saleRange } from "@/lib/pricing";
 import { WishlistButton } from "@/components/WishlistButton";
 
 export function ProductCard({ product }: { product: StoreProduct }) {
-  const minSale = salePrice(product.minPrice);
-  const maxSale = salePrice(product.maxPrice);
+  const range = saleRange(product);
+  const minSale = range.min;
+  const maxSale = range.max;
+  const onSale = productDiscount(product) > 0;
   const priceLabel =
     minSale === maxSale
       ? formatPrice(minSale)
@@ -36,7 +38,7 @@ export function ProductCard({ product }: { product: StoreProduct }) {
       </h3>
       <p className="mt-1 flex items-baseline gap-2 text-sm">
         <span className="font-medium text-foreground">{priceLabel}</span>
-        {DISCOUNT_RATE > 0 && (
+        {onSale && (
           <span className="text-muted line-through">
             {minSale === maxSale
               ? formatPrice(product.minPrice)

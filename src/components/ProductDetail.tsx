@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { StoreProduct } from "@/lib/types";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
-import { DISCOUNT_RATE, salePrice } from "@/lib/pricing";
+import { effectiveDiscount, salePrice } from "@/lib/pricing";
 
 function stripHtml(html: string) {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -38,7 +38,7 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
       variantId: variant.id,
       title: product.title,
       variantTitle: variant.title,
-      price: salePrice(variant.price),
+      price: salePrice(variant.price, product.id, variant.title),
       image: product.image,
       quantity: 1,
     });
@@ -89,15 +89,15 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
         </h1>
         <p className="mt-3 flex items-baseline gap-3">
           <span className="text-xl font-semibold text-foreground">
-            {variant ? formatPrice(salePrice(variant.price)) : "—"}
+            {variant ? formatPrice(salePrice(variant.price, product.id, variant.title)) : "—"}
           </span>
-          {variant && DISCOUNT_RATE > 0 && (
+          {variant && effectiveDiscount(product.id, variant.title) > 0 && (
             <>
               <span className="text-base text-muted line-through">
                 {formatPrice(variant.price)}
               </span>
               <span className="text-xs font-medium uppercase tracking-wide text-foreground/70">
-                {Math.round(DISCOUNT_RATE * 100)}% off
+                {Math.round(effectiveDiscount(product.id, variant.title) * 100)}% off
               </span>
             </>
           )}

@@ -2,10 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import type { CartLine } from "@/lib/types";
 import { parseCountry, priceCart, shippingForCart } from "@/lib/cart-pricing";
+import {
+  UNSUPPORTED_DESTINATION_MESSAGE,
+  checkDestination,
+  isValidUsZip,
+} from "@/lib/territory";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as { lines: CartLine[]; country?: string };
+    const body = (await req.json()) as { lines: CartLine[]; country?: string; zip?: string };
 
     if (!Array.isArray(body.lines) || body.lines.length === 0) {
       return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
@@ -20,8 +25,29 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Printify's real shipping cost for this cart and destination.
     const country = parseCountry(body.country);
+
+    // Territory guard (server-side, before any Stripe session exists).
+    // US orders must state a ZIP code so we can refuse territories and
+    // military addresses before the customer pays.
+    const zip = typeof body.zip === "string" ? body.zip.trim().slice(0, 10) : "";
+    if (country === "US") {
+      if (!isValidUsZip(zip)) {
+        return NextResponse.json(
+          { error: "Enter a valid 5-digit ZIP code to continue.", code: "zip_required" },
+          { status: 400 }
+        );
+      }
+      const dest = checkDestination({ country, zip });
+      if (!dest.ok) {
+        return NextResponse.json(
+          { error: UNSUPPORTED_DESTINATION_MESSAGE, code: "unsupported_destination" },
+          { status: 422 }
+        );
+      }
+    }
+
+    // Printify's real shipping cost for this cart and destination.
     const shippingCents = await shippingForCart(lines, country);
 
     const origin =
@@ -83,12 +109,16 @@ export async function POST(req: NextRequest) {
         ? { automatic_tax: { enabled: true } }
         : {}),
       phone_number_collection: { enabled: true },
+      // Never allow promotion codes: discounts exist only as the per-product
+      // capped price in src/lib/pricing.ts, so nothing can stack or bypass it.
+      allow_promotion_codes: false,
       // Every displayed price already reflects any storewide discount
       // (see src/lib/pricing.ts) — no promo code needed, and turning this
       // back on would let a code stack on top of an already-discounted
       // price.
       metadata: {
         cart: JSON.stringify(printifyCart),
+        declared_zip: zip,
       },
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/cart`,

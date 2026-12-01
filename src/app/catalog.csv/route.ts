@@ -1,6 +1,6 @@
 import { getProducts } from "@/lib/printify";
 import { CATEGORIES } from "@/lib/categories";
-import { salePrice } from "@/lib/pricing";
+import { saleRange } from "@/lib/pricing";
 
 // Product feed for Pinterest (also opens in Excel / Google Sheets).
 // One row per product: id, title, description, link, image_link, price.
@@ -53,7 +53,7 @@ export async function GET() {
       description: (plainText(p.description) || plainText(p.title)).slice(0, 500),
       link: `${BASE}/products/${p.handle}`,
       image_link: image,
-      price: `${(salePrice(p.minPrice) / 100).toFixed(2)} USD`,
+      price: `${(saleRange(p).min / 100).toFixed(2)} USD`,
       availability: inStock ? "in stock" : "out of stock",
       condition: "new",
       brand: "Rimani Moda",

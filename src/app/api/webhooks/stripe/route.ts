@@ -4,6 +4,7 @@ import { getStripe } from "@/lib/stripe";
 import { submitOrder, verifyOrderByExternalId } from "@/lib/printify";
 import { sendOrderFailureAlert } from "@/lib/alerts";
 import { claimSession } from "@/lib/order-claim";
+import { checkDestination } from "@/lib/territory";
 
 export async function POST(req: NextRequest) {
   const signature = req.headers.get("stripe-signature");
@@ -52,6 +53,44 @@ export async function POST(req: NextRequest) {
       // Duplicate protection: a repeated webhook must never create a second order.
       if (full.metadata?.printify_order_id) {
         return NextResponse.json({ received: true, duplicate: true });
+      }
+      // Territory guard, last line of defence. The cart and checkout API
+      // already refuse these addresses before payment; this catches anything
+      // that still got through Stripe's address form. Never submit it.
+      const destAddress =
+        full.collected_information?.shipping_details?.address ?? full.customer_details?.address;
+      const dest = checkDestination({
+        country: destAddress?.country,
+        state: destAddress?.state,
+        zip: destAddress?.postal_code,
+      });
+      if (!dest.ok) {
+        console.error("Unsupported delivery address, order held", session.id, dest.reason);
+        let alerted = Boolean(full.metadata?.territory_alerted_at);
+        if (!alerted) {
+          const r = await sendOrderFailureAlert({
+            kind: "unsupported_destination",
+            sessionId: session.id,
+            paymentStatus: full.payment_status,
+            amountTotal: full.amount_total,
+            customerEmail: full.customer_details?.email ?? null,
+            error: dest.reason,
+            cartSummary: full.metadata?.cart || "[]",
+            addressSummary: JSON.stringify(destAddress ?? {}),
+          }).catch(() => ({ sent: false }));
+          if (r.sent) {
+            alerted = true;
+            await stripe.checkout.sessions
+              .update(session.id, { metadata: { territory_alerted_at: String(Date.now()) } })
+              .catch(() => undefined);
+          }
+        }
+        // Alerted: stop here (retrying cannot fix it). Not alerted (email not
+        // configured yet): 500 so Stripe keeps retrying and the failure stays
+        // visible in the webhook log until the alert can be delivered.
+        return alerted
+          ? NextResponse.json({ received: true, held: "unsupported_destination" })
+          : NextResponse.json({ error: "Held: unsupported destination" }, { status: 500 });
       }
       // Atomic claim: only one delivery may submit this order at a time.
       const claim = await claimSession(stripe, session.id);
