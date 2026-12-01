@@ -75,25 +75,43 @@ export async function sendOrderFailureAlert(details: {
     console.error("Alert email not sent: RESEND_API_KEY or ALERT_EMAIL_TO is not set");
     return { sent: false, reason: "RESEND_API_KEY or ALERT_EMAIL_TO is not set" };
   }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: process.env.ALERT_EMAIL_FROM || "Rimani Moda Alerts <onboarding@resend.dev>",
-        to: [to],
-        subject,
-        text,
-      }),
-    });
-    if (!res.ok) {
+  // Up to 3 attempts. Network errors, 429 and 5xx are retried with a short
+  // pause; other 4xx errors (bad key, unverified recipient) fail at once
+  // because retrying cannot fix them. Every failed attempt is logged with the
+  // "ALERT EMAIL DELIVERY FAILED" prefix so it can be searched in Vercel logs.
+  // If all attempts fail the caller gets sent:false, and the Stripe webhook
+  // then returns 500 so Stripe itself keeps retrying the whole order.
+  const maxAttempts = 3;
+  const pauseMs = [500, 1500];
+  let lastReason = "unknown";
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    let retryable = true;
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: process.env.ALERT_EMAIL_FROM || "Rimani Moda Alerts <onboarding@resend.dev>",
+          to: [to],
+          subject,
+          text,
+        }),
+      });
+      if (res.ok) {
+        if (attempt > 1) console.error(`Alert email delivered on attempt ${attempt}`);
+        return { sent: true };
+      }
       const body = await res.text();
-      console.error("Alert email failed", res.status, body);
-      return { sent: false, reason: `Resend ${res.status}: ${body.slice(0, 200)}` };
+      lastReason = `Resend ${res.status}: ${body.slice(0, 200)}`;
+      retryable = res.status === 429 || res.status >= 500;
+    } catch (err) {
+      lastReason = String(err).slice(0, 200);
     }
-    return { sent: true };
-  } catch (err) {
-    console.error("Alert email threw", err);
-    return { sent: false, reason: String(err).slice(0, 200) };
+    console.error(
+      `ALERT EMAIL DELIVERY FAILED attempt ${attempt}/${maxAttempts} session=${details.sessionId} kind=${details.kind ?? "submit_failed"} reason=${lastReason}`,
+    );
+    if (!retryable || attempt === maxAttempts) break;
+    await new Promise((r) => setTimeout(r, pauseMs[attempt - 1]));
   }
+  return { sent: false, reason: lastReason };
 }
