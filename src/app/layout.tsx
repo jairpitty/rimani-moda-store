@@ -20,6 +20,8 @@ export const metadata: Metadata = {
     url: "https://rimanimoda.net",
   },
   twitter: { card: "summary_large_image" },
+  // Pinterest domain verification (claims rimanimoda.net for the catalog).
+  other: { "p:domain_verify": "b1c17cc4e0f0c1ab9a314bb5047bb774" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
