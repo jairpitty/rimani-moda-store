@@ -33,7 +33,7 @@ export function Footer() {
             </li>
             <li>
               <Link href="/returns" className="hover:text-foreground">
-                Returns &amp; Refunds
+                Shipping &amp; Returns
               </Link>
             </li>
             <li>
