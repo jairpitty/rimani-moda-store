@@ -219,6 +219,8 @@ export async function calculateShipping(
       address_to: {
         first_name: "Rimani",
         last_name: "Customer",
+        // Some print providers reject quotes without a phone number.
+        phone: "5555550100",
         country,
         region: country === "US" ? "TX" : "ON",
         address1: "1 Main St",
