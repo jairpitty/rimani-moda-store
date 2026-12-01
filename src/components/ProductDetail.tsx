@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { StoreProduct } from "@/lib/types";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
-import { salePrice } from "@/lib/pricing";
+import { DISCOUNT_RATE, salePrice } from "@/lib/pricing";
 
 function stripHtml(html: string) {
   return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -91,14 +91,16 @@ export function ProductDetail({ product }: { product: StoreProduct }) {
           <span className="text-xl font-semibold text-foreground">
             {variant ? formatPrice(salePrice(variant.price)) : "—"}
           </span>
-          {variant && (
-            <span className="text-base text-muted line-through">
-              {formatPrice(variant.price)}
-            </span>
+          {variant && DISCOUNT_RATE > 0 && (
+            <>
+              <span className="text-base text-muted line-through">
+                {formatPrice(variant.price)}
+              </span>
+              <span className="text-xs font-medium uppercase tracking-wide text-foreground/70">
+                {Math.round(DISCOUNT_RATE * 100)}% off
+              </span>
+            </>
           )}
-          <span className="text-xs font-medium uppercase tracking-wide text-foreground/70">
-            30% off
-          </span>
         </p>
 
         {description && (

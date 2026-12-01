@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 // Dates are "YYYY-MM-DD" and are treated as the last day the message still
 // shows (it disappears starting the day after).
 const MESSAGES: { text: string; until?: string }[] = [
-  { text: "Cyber Monday — 30% Off Everything", until: "2026-12-01" },
   { text: "Made to order — every piece ships in 3–7 business days" },
   { text: "Designed with pride, made in the USA" },
 ];

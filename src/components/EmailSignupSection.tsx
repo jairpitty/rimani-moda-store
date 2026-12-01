@@ -29,13 +29,11 @@ export function EmailSignupSection() {
       <div className="container-page flex flex-col items-center py-16 text-center sm:py-20">
         <h2 className="text-2xl tracking-tight sm:text-3xl">Join the list</h2>
         <p className="mt-3 max-w-md text-sm text-muted">
-          New drops, restocks and 30% off your first order — straight to your
-          inbox.
+          New drops and restocks — straight to your inbox.
         </p>
         {status === "done" ? (
           <p className="mt-6 text-sm font-medium">
-            You&apos;re in — and every price on the site is already 30% off,
-            no code needed.
+            You&apos;re in — we&apos;ll email you new drops and restocks.
           </p>
         ) : (
           <form
