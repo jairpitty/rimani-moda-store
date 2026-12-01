@@ -9,7 +9,6 @@ import {
   UNSUPPORTED_DESTINATION_MESSAGE,
   checkDestination,
   isValidUsZip,
-  remoteStateForZip,
 } from "@/lib/territory";
 
 export default function CartPage() {
@@ -26,9 +25,6 @@ export default function CartPage() {
   // bypassed from this page.
   const blocked = country === "US" && !checkDestination({ country, zip }).ok;
   const zipReady = country !== "US" || isValidUsZip(zip);
-  // Only Alaska/Hawaii ZIPs change the shipping quote, so only re-quote when
-  // the customer moves into or out of one of them.
-  const quoteZip = country === "US" && remoteStateForZip(zip) ? zip.trim().slice(0, 5) : "";
 
   // Printify's real shipping cost for this cart, recalculated when the cart
   // or destination changes.
@@ -40,7 +36,7 @@ export default function CartPage() {
     fetch("/api/shipping", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lines, country, zip: quoteZip }),
+      body: JSON.stringify({ lines, country }),
     })
       .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
@@ -54,7 +50,7 @@ export default function CartPage() {
     return () => {
       cancelled = true;
     };
-  }, [lines, country, quoteZip]);
+  }, [lines, country]);
 
   const handleCheckout = async () => {
     setLoading(true);

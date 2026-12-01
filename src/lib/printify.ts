@@ -5,7 +5,6 @@ import type {
   StoreProduct,
 } from "./types";
 import { getCustomHeroImage } from "./custom-images";
-import { remoteStateForZip } from "./territory";
 
 const API_BASE = "https://api.printify.com/v1";
 const SHOP_ID = process.env.PRINTIFY_SHOP_ID || "5074343";
@@ -209,12 +208,8 @@ export async function submitOrder(params: {
 // per destination, so we ask it instead of guessing a flat rate.
 export async function calculateShipping(
   items: { productId: string; variantId: number; quantity: number }[],
-  country: "US" | "CA",
-  zip?: string
+  country: "US" | "CA"
 ): Promise<number> {
-  // Alaska/Hawaii are quoted with the customer's real ZIP; everywhere else
-  // keeps the fixed Houston / Toronto quote address.
-  const remote = country === "US" ? remoteStateForZip(zip) : null;
   const res = await fetch(`${API_BASE}/shops/${SHOP_ID}/orders/shipping.json`, {
     method: "POST",
     headers: authHeaders(),
@@ -230,20 +225,10 @@ export async function calculateShipping(
         // Some print providers reject quotes without a phone number.
         phone: "5555550100",
         country,
-        region: remote ?? (country === "US" ? "TX" : "ON"),
+        region: country === "US" ? "TX" : "ON",
         address1: "1 Main St",
-        city: remote
-          ? remote === "HI"
-            ? "Honolulu"
-            : "Anchorage"
-          : country === "US"
-            ? "Houston"
-            : "Toronto",
-        zip: remote
-          ? (zip || "").replace(/\D/g, "").slice(0, 5)
-          : country === "US"
-            ? "77002"
-            : "M5V 2T6",
+        city: country === "US" ? "Houston" : "Toronto",
+        zip: country === "US" ? "77002" : "M5V 2T6",
       },
     }),
     cache: "no-store",

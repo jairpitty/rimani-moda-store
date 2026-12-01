@@ -5,7 +5,7 @@ import { parseCountry, priceCart, shippingForCart } from "@/lib/cart-pricing";
 // Shipping estimate for the cart page (Printify's real rate for this cart).
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as { lines?: CartLine[]; country?: string; zip?: string };
+    const body = (await req.json()) as { lines?: CartLine[]; country?: string };
     if (!Array.isArray(body.lines) || body.lines.length === 0) {
       return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
     }
@@ -16,11 +16,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    const shipping = await shippingForCart(
-      priced,
-      parseCountry(body.country),
-      typeof body.zip === "string" ? body.zip.trim().slice(0, 10) : undefined
-    );
+    const shipping = await shippingForCart(priced, parseCountry(body.country));
     return NextResponse.json({ shipping });
   } catch (err) {
     console.error("Shipping estimate failed", err);

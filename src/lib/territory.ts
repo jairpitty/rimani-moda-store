@@ -57,19 +57,6 @@ export function checkDestination(d: Destination): DestinationCheck {
   return { ok: true };
 }
 
-// Alaska (995-999) and Hawaii (967-968, except 96799 = American Samoa).
-// Printify may price these separately, so the shipping quote uses the
-// customer's real ZIP for them. Every other US ZIP keeps the fixed quote
-// address, so those charges are unchanged.
-export function remoteStateForZip(zip: string | null | undefined): "AK" | "HI" | null {
-  const digits = (zip || "").replace(/\D/g, "");
-  if (digits.length < 5 || digits.slice(0, 5) === "96799") return null;
-  const prefix = Number(digits.slice(0, 3));
-  if (prefix === 967 || prefix === 968) return "HI";
-  if (prefix >= 995 && prefix <= 999) return "AK";
-  return null;
-}
-
 export function isValidUsZip(zip: string): boolean {
   return /^\d{5}(-\d{4})?$/.test(zip.trim());
 }
