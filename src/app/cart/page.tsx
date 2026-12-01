@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/format";
 
@@ -10,6 +10,35 @@ export default function CartPage() {
   const { lines, subtotal, updateQuantity, removeLine } = useCart();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [country, setCountry] = useState<"US" | "CA">("US");
+  const [shipping, setShipping] = useState<number | null>(null);
+  const [shippingError, setShippingError] = useState(false);
+
+  // Printify's real shipping cost for this cart, recalculated when the cart
+  // or destination changes.
+  useEffect(() => {
+    if (lines.length === 0) return;
+    let cancelled = false;
+    setShipping(null);
+    setShippingError(false);
+    fetch("/api/shipping", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lines, country }),
+    })
+      .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
+      .then(({ ok, d }) => {
+        if (cancelled) return;
+        if (ok && typeof d.shipping === "number") setShipping(d.shipping);
+        else setShippingError(true);
+      })
+      .catch(() => {
+        if (!cancelled) setShippingError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lines, country]);
 
   const handleCheckout = async () => {
     setLoading(true);
@@ -18,7 +47,7 @@ export default function CartPage() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lines }),
+        body: JSON.stringify({ lines, country }),
       });
       const data = await res.json();
       if (!res.ok || !data.url) {
@@ -105,15 +134,43 @@ export default function CartPage() {
             <span className="text-muted">Subtotal</span>
             <span className="font-medium">{formatPrice(subtotal)}</span>
           </div>
+          <label className="mt-4 flex items-center justify-between text-sm">
+            <span className="text-muted">Ship to</span>
+            <select
+              value={country}
+              onChange={(e) => setCountry(e.target.value as "US" | "CA")}
+              className="rounded-md border border-border bg-background px-2 py-1 text-sm"
+            >
+              <option value="US">United States</option>
+              <option value="CA">Canada</option>
+            </select>
+          </label>
+          <div className="mt-3 flex items-center justify-between text-sm">
+            <span className="text-muted">Shipping</span>
+            <span className="font-medium">
+              {shipping !== null
+                ? formatPrice(shipping)
+                : shippingError
+                  ? "Unavailable"
+                  : "Calculating…"}
+            </span>
+          </div>
+          <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">
+            <span className="font-medium">Total</span>
+            <span className="font-semibold">
+              {shipping !== null ? formatPrice(subtotal + shipping) : "—"}
+            </span>
+          </div>
           <p className="mt-1 text-xs text-muted">
-            Shipping and taxes calculated at checkout.
+            Shipping is Printify&apos;s standard rate for your order. Taxes, where
+            they apply, are shown at checkout.
           </p>
 
           {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
 
           <button
             onClick={handleCheckout}
-            disabled={loading}
+            disabled={loading || shipping === null}
             className="mt-6 w-full rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-opacity hover:opacity-85 disabled:opacity-50"
           >
             {loading ? "Redirecting…" : "Checkout"}

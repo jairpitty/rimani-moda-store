@@ -1,14 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import type { CartLine } from "@/lib/types";
+import { parseCountry, priceCart, shippingForCart } from "@/lib/cart-pricing";
 
 export async function POST(req: NextRequest) {
   try {
-    const { lines } = (await req.json()) as { lines: CartLine[] };
+    const body = (await req.json()) as { lines: CartLine[]; country?: string };
 
-    if (!Array.isArray(lines) || lines.length === 0) {
+    if (!Array.isArray(body.lines) || body.lines.length === 0) {
       return NextResponse.json({ error: "Cart is empty" }, { status: 400 });
     }
+
+    // Prices come from the live catalog, not from the browser.
+    const lines = await priceCart(body.lines);
+    if (!lines) {
+      return NextResponse.json(
+        { error: "An item in your cart is no longer available" },
+        { status: 400 }
+      );
+    }
+
+    // Printify's real shipping cost for this cart and destination.
+    const country = parseCountry(body.country);
+    const shippingCents = await shippingForCart(lines, country);
 
     const origin =
       req.headers.get("origin") ||
@@ -44,8 +58,23 @@ export async function POST(req: NextRequest) {
         },
       })),
       shipping_address_collection: {
-        allowed_countries: ["US", "CA"],
+        allowed_countries: [country],
       },
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: "fixed_amount",
+            fixed_amount: { amount: shippingCents, currency: "usd" },
+            display_name: "Standard shipping",
+          },
+        },
+      ],
+      // Sales tax: turn on by setting STRIPE_TAX_ENABLED=true in Vercel once
+      // Stripe Tax is set up in the Stripe dashboard (otherwise Stripe
+      // rejects the session).
+      ...(process.env.STRIPE_TAX_ENABLED === "true"
+        ? { automatic_tax: { enabled: true } }
+        : {}),
       phone_number_collection: { enabled: true },
       // Every displayed price already reflects any storewide discount
       // (see src/lib/pricing.ts) — no promo code needed, and turning this

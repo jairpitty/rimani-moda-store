@@ -199,3 +199,44 @@ export async function submitOrder(params: {
 
   return res.json();
 }
+
+// Printify's own shipping cost for a cart, in cents (Standard method — the
+// same method submitOrder() uses). Printify prices per print provider and
+// per destination, so we ask it instead of guessing a flat rate.
+export async function calculateShipping(
+  items: { productId: string; variantId: number; quantity: number }[],
+  country: "US" | "CA"
+): Promise<number> {
+  const res = await fetch(`${API_BASE}/shops/${SHOP_ID}/orders/shipping.json`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      line_items: items.map((i) => ({
+        product_id: i.productId,
+        variant_id: i.variantId,
+        quantity: i.quantity,
+      })),
+      address_to: {
+        first_name: "Rimani",
+        last_name: "Customer",
+        country,
+        region: country === "US" ? "TX" : "ON",
+        address1: "1 Main St",
+        city: country === "US" ? "Houston" : "Toronto",
+        zip: country === "US" ? "77002" : "M5V 2T6",
+      },
+    }),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    throw new Error(`Printify shipping calc failed: ${res.status} ${body}`);
+  }
+
+  const json = (await res.json()) as { standard?: number };
+  if (typeof json.standard !== "number" || json.standard < 0) {
+    throw new Error(`Printify shipping calc returned no standard rate: ${JSON.stringify(json)}`);
+  }
+  return json.standard;
+}
