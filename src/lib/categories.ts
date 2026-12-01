@@ -12,7 +12,7 @@ export interface Category {
 // collection page just filters the live catalog by its own matcher.
 export const CATEGORIES: Category[] = [
   { slug: "new-arrivals", label: "New Arrivals" },
-  { slug: "women", label: "Women", match: /dress|swimsuit|crop|bra|skirt/i },
+  { slug: "women", label: "Women", match: /dress|swimsuit|crop|\bbra\b|skirt/i },
   {
     slug: "men",
     label: "Men",
