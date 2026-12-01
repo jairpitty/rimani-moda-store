@@ -51,7 +51,12 @@ export async function POST(req: NextRequest) {
         price_data: {
           currency: "usd",
           unit_amount: l.price,
+          // Prices are pre-tax; Stripe Tax adds sales tax on top.
+          tax_behavior: "exclusive",
           product_data: {
+            // Physical goods (not Stripe's default "electronically supplied
+            // services" category).
+            tax_code: "txcd_99999999",
             name: `${l.title} — ${l.variantTitle}`,
             images: absoluteImage(l.image) ? [absoluteImage(l.image)!] : undefined,
           },
@@ -66,6 +71,8 @@ export async function POST(req: NextRequest) {
             type: "fixed_amount",
             fixed_amount: { amount: shippingCents, currency: "usd" },
             display_name: "Standard shipping",
+            tax_behavior: "exclusive",
+            tax_code: "txcd_92010001",
           },
         },
       ],
