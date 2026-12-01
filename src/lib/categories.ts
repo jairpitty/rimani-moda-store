@@ -4,6 +4,8 @@ export interface Category {
   slug: string;
   label: string;
   match?: RegExp;
+  // Titles matching this are kept out even if `match` hits.
+  exclude?: RegExp;
 }
 
 // Order here is nav order. Categories are matched by title against the
@@ -28,6 +30,8 @@ export const CATEGORIES: Category[] = [
     slug: "heritage",
     label: "Heritage",
     match: /panam[aá]|m[eé]xico|brasil|brazil|argentin|heritage|bandera|flag|mola|sele/i,
+    // Orisha pieces (e.g. Chango/Shango Brazil Edition) live in Spiritual only.
+    exclude: /elegu|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
   },
   {
     slug: "spiritual",
@@ -64,7 +68,11 @@ export function productsForCategory(
   }
   const category = CATEGORIES.find((c) => c.slug === slug);
   if (!category?.match) return [];
-  return products.filter((p) => category.match!.test(p.title));
+  return products.filter(
+    (p) =>
+      category.match!.test(p.title) &&
+      !(category.exclude && category.exclude.test(p.title))
+  );
 }
 
 export function getCategory(slug: string): Category | undefined {
