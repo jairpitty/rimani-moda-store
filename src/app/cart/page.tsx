@@ -162,8 +162,7 @@ export default function CartPage() {
             </span>
           </div>
           <p className="mt-1 text-xs text-muted">
-            Shipping is Printify&apos;s standard rate for your order. Taxes, where
-            they apply, are shown at checkout.
+            Shipping is the standard rate for your order and destination.
           </p>
 
           {error && <p className="mt-3 text-xs text-red-600">{error}</p>}
