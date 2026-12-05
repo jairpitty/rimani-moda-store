@@ -46,7 +46,7 @@ export const CATEGORIES: Category[] = [
   {
     slug: "accessories",
     label: "Accessories",
-    match: /hat\b|snapback|cap\b|bag|tote|backpack|pouch|beanie|mug/i,
+    match: /hat\b|snapback|cap\b|bag|tote|backpack|pouch|beanie|mug|phone case|\bcase\b/i,
   },
 ];
 
