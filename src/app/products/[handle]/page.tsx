@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getProductByHandle, getProducts } from "@/lib/printify";
 import { ProductDetail } from "@/components/ProductDetail";
 import { buildProductJsonLd } from "@/lib/product-jsonld";
+import { getShippingQuotes } from "@/lib/shipping-quotes";
 
 export const revalidate = 60;
 
@@ -37,7 +38,7 @@ export default async function ProductPage(
 
   if (!product) notFound();
 
-  const jsonLd = buildProductJsonLd(product);
+  const jsonLd = buildProductJsonLd(product, await getShippingQuotes(product));
 
   return (
     <>

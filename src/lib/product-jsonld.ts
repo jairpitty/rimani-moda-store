@@ -1,5 +1,6 @@
 import type { StoreProduct } from "./types";
 import { salePrice } from "./pricing";
+import type { ShippingQuotes } from "./shipping-quotes";
 
 const BASE = "https://rimanimoda.net";
 
@@ -8,7 +9,26 @@ const BASE = "https://rimanimoda.net";
 // is a ProductGroup and every variant (e.g. "Black / M") is its own Product
 // with its own Offer. Prices come from salePrice(), the same function the
 // storefront and checkout use, so the markup always matches what is charged.
-export function buildProductJsonLd(product: StoreProduct) {
+// Delivery windows match the /returns page: made in 3-7 business days, then
+// 2-5 in transit within the US and 10-30 to Canada.
+function shippingDetails(q: { US: number; CA: number }) {
+  const days = (min: number, max: number) => ({
+    "@type": "QuantitativeValue", minValue: min, maxValue: max, unitCode: "DAY",
+  });
+  const to = (country: "US" | "CA", transit: [number, number]) => ({
+    "@type": "OfferShippingDetails",
+    shippingRate: { "@type": "MonetaryAmount", value: q[country].toFixed(2), currency: "USD" },
+    shippingDestination: { "@type": "DefinedRegion", addressCountry: country },
+    deliveryTime: {
+      "@type": "ShippingDeliveryTime",
+      handlingTime: days(3, 7),
+      transitTime: days(transit[0], transit[1]),
+    },
+  });
+  return [to("US", [2, 5]), to("CA", [10, 30])];
+}
+
+export function buildProductJsonLd(product: StoreProduct, quotes: ShippingQuotes | null = null) {
   const url = `${BASE}/products/${product.handle}`;
   const images = product.images.length ? product.images : [product.image];
   const description = product.description.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
