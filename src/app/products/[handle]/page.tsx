@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductByHandle, getProducts } from "@/lib/printify";
 import { ProductDetail } from "@/components/ProductDetail";
-import { saleRange } from "@/lib/pricing";
+import { buildProductJsonLd } from "@/lib/product-jsonld";
 
 export const revalidate = 60;
 
@@ -37,22 +37,7 @@ export default async function ProductPage(
 
   if (!product) notFound();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    description: product.description.replace(/<[^>]*>/g, " ").trim(),
-    image: product.images.length ? product.images : [product.image],
-    brand: { "@type": "Brand", name: "Rimani Moda" },
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "USD",
-      lowPrice: (saleRange(product).min / 100).toFixed(2),
-      highPrice: (saleRange(product).max / 100).toFixed(2),
-      availability: "https://schema.org/InStock",
-      url: `https://rimanimoda.net/products/${product.handle}`,
-    },
-  };
+  const jsonLd = buildProductJsonLd(product);
 
   return (
     <>
