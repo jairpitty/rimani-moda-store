@@ -61,6 +61,7 @@ export function buildProductJsonLd(product: StoreProduct, quotes: ShippingQuotes
         url,
         priceCurrency: "USD",
         price: (salePrice(v.price, product.id, v.title) / 100).toFixed(2),
+        ...(quotes?.[String(v.id)] ? { shippingDetails: shippingDetails(quotes[String(v.id)]) } : {}),
         itemCondition: "https://schema.org/NewCondition",
         availability: v.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       },

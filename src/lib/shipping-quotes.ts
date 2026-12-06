@@ -32,7 +32,8 @@ async function liveQuote(product: StoreProduct) {
       q = null; // leave shipping out of the markup rather than guess
     }
   }
-  liveCache.set(product.id, { at: Date.now(), q });
+  // Remember a failure only briefly so a Printify hiccup doesn't hide shipping for hours.
+  liveCache.set(product.id, { at: q ? Date.now() : Date.now() - LIVE_TTL_MS + 60_000, q });
   return q;
 }
 
