@@ -37,8 +37,23 @@ export function Footer() {
               </Link>
             </li>
             <li>
-              <a href="mailto:support@rimanimoda.net" className="hover:text-foreground">
+              <Link href="/contact" className="hover:text-foreground">
                 Contact
+              </Link>
+            </li>
+            <li>
+              <Link href="/about" className="hover:text-foreground">
+                About
+              </Link>
+            </li>
+            <li>
+              <a href="tel:+17134893538" className="hover:text-foreground">
+                (713) 489-3538
+              </a>
+            </li>
+            <li>
+              <a href="mailto:support@rimanimoda.net" className="hover:text-foreground">
+                support@rimanimoda.net
               </a>
             </li>
             <li className="pt-1">Made to order, shipped in 3–7 business days.</li>

@@ -12,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: BASE, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${BASE}/returns`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/about`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${BASE}/contact`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     ...CATEGORIES.map((c) => ({
       url: `${BASE}/collections/${c.slug}`,
       lastModified: now,
