@@ -43,6 +43,7 @@ export interface PrintifyProduct {
   updated_at: string;
   visible: boolean;
   is_locked: boolean;
+  external?: { id?: string; handle?: string } | null;
   blueprint_id: number;
   print_provider_id: number;
 }

@@ -132,7 +132,12 @@ export async function getProducts(): Promise<StoreProduct[]> {
     page += 1;
   } while (page <= lastPage);
 
-  const visible = allData.filter((p) => p.visible && !p.is_locked);
+  // Products show only once Publish has been clicked in Printify, which gives
+  // them an `external` record. If no product has one, the field is not telling
+  // us anything, so keep the whole catalog instead of emptying the store.
+  const usable = allData.filter((p) => p.visible && !p.is_locked);
+  const published = usable.filter((p) => p.external?.id);
+  const visible = published.length ? published : usable;
   const products = visible.map((p) => attachOptionIds(p, toStoreProduct(p)));
 
   cachedProducts = { data: products, fetchedAt: Date.now() };
