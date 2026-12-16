@@ -8,35 +8,45 @@ export interface Category {
   exclude?: RegExp;
 }
 
+// Unisex garments belong in both Women and Men.
+const UNISEX = /\btee\b|t-shirt|\bshirt\b|sweatshirt|hoodie|raglan|crewneck/;
+
 // Order here is nav order. Categories are matched by title against the
-// real catalog — no manual tagging to keep in sync. A product can appear
-// in more than one category page (e.g. a Fuego piece is also Women); each
-// collection page just filters the live catalog by its own matcher.
+// real catalog — no manual tagging to keep in sync. A new design lands in
+// the right sections as long as its title names the item (Tee, Hoodie,
+// Leggings, Phone Case, ...). A product can appear in more than one
+// category page (e.g. a Fuego piece is also Women).
 export const CATEGORIES: Category[] = [
   { slug: "new-arrivals", label: "New Arrivals" },
-  { slug: "women", label: "Women", match: /dress|swimsuit|crop|\bbra\b|skirt/i },
+  {
+    slug: "women",
+    label: "Women",
+    match: new RegExp(`women|dress|swimsuit|crop|\\bbra\\b|skirt|legging|${UNISEX.source}`, "i"),
+    exclude: /\bmen[’']s|\bkids\b/i,
+  },
   {
     slug: "men",
     label: "Men",
-    match: /hoodie|jersey|raglan|snapback|hat\b/i,
+    match: new RegExp(`jersey|snapback|hat\\b|${UNISEX.source}`, "i"),
+    exclude: /women|\bkids\b|crop|dress/i,
   },
   {
     slug: "fuego-activewear",
     label: "Fuego Activewear",
-    match: /rimani fuego/i,
+    match: /rimani fuego|legging|yoga|sports bra/i,
   },
   { slug: "gaming-gear", label: "Gaming Gear", match: /after dark/i },
   {
     slug: "heritage",
     label: "Heritage",
-    match: /panam[aá]|m[eé]xico|brasil|brazil|argentin|heritage|bandera|flag|mola|sele/i,
+    match: /panam[aá]|m[eé]xico|brasil|brazil|argentin|heritage|bandera|flag|mola|sele|pollera|patria/i,
     // Orisha pieces (e.g. Chango/Shango Brazil Edition) live in Spiritual only.
-    exclude: /elegu|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
+    exclude: /[eé]l[eé]g+[uú]|santero|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
   },
   {
     slug: "spiritual",
     label: "Spiritual",
-    match: /elegu|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
+    match: /[eé]l[eé]g+[uú]|santero|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
   },
   {
     slug: "holiday",
