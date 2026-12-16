@@ -5,6 +5,7 @@ import type {
   StoreProduct,
 } from "./types";
 import { getCustomHeroImage } from "./custom-images";
+import { htmlToText } from "./text";
 
 const API_BASE = "https://api.printify.com/v1";
 const SHOP_ID = process.env.PRINTIFY_SHOP_ID || "5074343";
@@ -54,7 +55,7 @@ function toStoreProduct(p: PrintifyProduct): StoreProduct {
     handle: slugify(p.title, p.id),
     title: p.title,
     tags: p.tags || [],
-    description: p.description || "",
+    description: htmlToText(p.description || ""),
     image: images[0] || printifyImages[0] || "",
     images,
     minPrice: Math.min(...prices),
