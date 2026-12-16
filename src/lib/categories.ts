@@ -93,6 +93,19 @@ const CUT_OVERRIDES: Record<string, string[]> = {
   "6a2d20a673ad2eacae0e8416": ["men"], // Élégúa button-front shirt
 };
 
+// "section:<slug>" tags (e.g. "section:women") are an exact list: a product that
+// has any of them shows in those sections and no others. A tag naming no real
+// section is ignored, so a typo can't hide a product.
+const SECTION_PREFIX = "section:";
+
+function sectionSlugs(tags: string[]): string[] {
+  return tags
+    .map((tag) => tag.trim().toLowerCase())
+    .filter((tag) => tag.startsWith(SECTION_PREFIX))
+    .map((tag) => tag.slice(SECTION_PREFIX.length).trim())
+    .filter((slug) => CATEGORIES.some((c) => c.slug === slug));
+}
+
 function matchesRules(
   category: Category,
   { id, title, tags }: Sortable
@@ -113,6 +126,8 @@ function matchesRules(
 const FALLBACK_SLUGS = ["women", "men"];
 
 export function inCategory(category: Category, product: Sortable): boolean {
+  const tagged = sectionSlugs(product.tags);
+  if (tagged.length) return tagged.includes(category.slug);
   if (matchesRules(category, product)) return true;
   return (
     FALLBACK_SLUGS.includes(category.slug) &&
