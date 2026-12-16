@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getProducts } from "@/lib/printify";
 import { ProductCard } from "@/components/ProductCard";
 import { EmailSignupSection } from "@/components/EmailSignupSection";
-import { CATEGORIES, productsForCategory, sortByNewest } from "@/lib/categories";
+import { CATEGORIES, inCategory, productsForCategory, sortByNewest } from "@/lib/categories";
 import { getCustomHeroImage } from "@/lib/custom-images";
 import type { StoreProduct } from "@/lib/types";
 
@@ -85,7 +85,7 @@ export default async function Home() {
       const candidates = productsForCategory(c.slug, products);
       const others = otherCategorySlugs(c);
       const exclusive = candidates.filter(
-        (p) => !others.some((o) => o.match?.test(p.title))
+        (p) => !others.some((o) => inCategory(o, p))
       );
 
       const pools = [exclusive, candidates];

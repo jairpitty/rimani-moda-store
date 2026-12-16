@@ -59,6 +59,8 @@ export interface StoreProduct {
   id: string;
   handle: string;
   title: string;
+  tags: string[];
+  createdAt: string;
   description: string;
   image: string;
   images: string[];

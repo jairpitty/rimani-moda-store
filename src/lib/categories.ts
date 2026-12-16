@@ -14,29 +14,34 @@ export interface Category {
 // collection page just filters the live catalog by its own matcher.
 export const CATEGORIES: Category[] = [
   { slug: "new-arrivals", label: "New Arrivals" },
-  { slug: "women", label: "Women", match: /dress|swimsuit|crop|\bbra\b|skirt/i },
+  {
+    slug: "women",
+    label: "Women",
+    match: /dress|swimsuit|crop|\bbra\b|skirt|legging|yoga shorts|\bwomen['’]?s\b/i,
+  },
   {
     slug: "men",
     label: "Men",
-    match: /hoodie|jersey|raglan|snapback|hat\b/i,
+    match: /hoodie|jersey|raglan|snapback|hat\b|aop tee|\bmen['’]?s\b/i,
+    exclude: /\bwomen['’]?s\b/i,
   },
   {
     slug: "fuego-activewear",
     label: "Fuego Activewear",
-    match: /rimani fuego/i,
+    match: /rimani fuego|fuego.*(legging|sports bra|yoga|activewear)/i,
   },
   { slug: "gaming-gear", label: "Gaming Gear", match: /after dark/i },
   {
     slug: "heritage",
     label: "Heritage",
-    match: /panam[aá]|m[eé]xico|brasil|brazil|argentin|heritage|bandera|flag|mola|sele/i,
+    match: /panam[aá]|m[eé]xico|brasil|brazil|argentin|heritage|bandera|flag|mola|sele|pollera|patria/i,
     // Orisha pieces (e.g. Chango/Shango Brazil Edition) live in Spiritual only.
-    exclude: /elegu|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
+    exclude: /eleg+u|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
   },
   {
     slug: "spiritual",
     label: "Spiritual",
-    match: /elegu|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
+    match: /eleg+u|yemay|chang[oó]|shango|orisha|oshun|obatala/i,
   },
   {
     slug: "holiday",
@@ -59,6 +64,59 @@ export function sortByNewest(products: StoreProduct[]): StoreProduct[] {
   return [...products].sort((a, b) => (a.id < b.id ? 1 : -1));
 }
 
+// A Printify tag of "Shop <section name>" (e.g. "Shop Women") puts a product in
+// that section whatever its title says. The "Shop " prefix keeps Printify's own
+// automatic tags from moving products around.
+function hasSectionTag(category: Category, tags: string[]): boolean {
+  const wanted = `shop ${category.label}`.toLowerCase();
+  return tags.some((tag) => tag.trim().toLowerCase() === wanted);
+}
+
+// Accents are stripped before matching, so "ÉLÉGÚA" matches /eleg+u/.
+type Sortable = Pick<StoreProduct, "title" | "tags" | "createdAt">;
+
+// Designs added to Printify from this date on: a unisex top (Tee, Shirt,
+// Sweatshirt, Hoodie) goes in both Women and Men. Older listings are left in
+// the sections already approved for them.
+const UNISEX_FROM = Date.parse("2026-12-16T07:00:00Z");
+const UNISEX_TOP = /\btee\b|t-shirt|\bshirt\b|sweatshirt|hoodie|crewneck|raglan/i;
+const NOT_FOR: Record<string, RegExp> = {
+  women: /\bmen['’]?s\b|\bkids\b/i,
+  men: /\bwomen['’]?s\b|\bkids\b|crop|dress/i,
+};
+
+function isNewUnisexTop(slug: string, title: string, createdAt: string): boolean {
+  const notFor = NOT_FOR[slug];
+  return (
+    !!notFor &&
+    Date.parse(createdAt) >= UNISEX_FROM &&
+    UNISEX_TOP.test(title) &&
+    !notFor.test(title)
+  );
+}
+
+function matchesRules(
+  category: Category,
+  { title, tags, createdAt }: Sortable
+): boolean {
+  if (hasSectionTag(category, tags)) return true;
+  if (isNewUnisexTop(category.slug, title, createdAt)) return true;
+  const t = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return !!category.match?.test(t) && !category.exclude?.test(t);
+}
+
+// A product no rule or tag places still shows in both Women and Men, so a new
+// product is never left out of every section.
+const FALLBACK_SLUGS = ["women", "men"];
+
+export function inCategory(category: Category, product: Sortable): boolean {
+  if (matchesRules(category, product)) return true;
+  return (
+    FALLBACK_SLUGS.includes(category.slug) &&
+    !CATEGORIES.some((c) => matchesRules(c, product))
+  );
+}
+
 export function productsForCategory(
   slug: string,
   products: StoreProduct[]
@@ -67,12 +125,8 @@ export function productsForCategory(
     return sortByNewest(products).slice(0, NEW_ARRIVALS_COUNT);
   }
   const category = CATEGORIES.find((c) => c.slug === slug);
-  if (!category?.match) return [];
-  return products.filter(
-    (p) =>
-      category.match!.test(p.title) &&
-      !(category.exclude && category.exclude.test(p.title))
-  );
+  if (!category) return [];
+  return products.filter((p) => inCategory(category, p));
 }
 
 export function getCategory(slug: string): Category | undefined {

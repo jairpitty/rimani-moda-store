@@ -1,5 +1,5 @@
 import { getProducts } from "@/lib/printify";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, inCategory } from "@/lib/categories";
 import { saleRange } from "@/lib/pricing";
 
 // Product feed for Pinterest (also opens in Excel / Google Sheets).
@@ -43,9 +43,7 @@ export async function GET() {
 
   const rows = products.map((p) => {
     const image = p.image.startsWith("http") ? p.image : `${BASE}${p.image}`;
-    const category = CATEGORIES.find(
-      (c) => c.match && c.match.test(p.title) && !(c.exclude && c.exclude.test(p.title))
-    );
+    const category = CATEGORIES.find((c) => inCategory(c, p));
     const inStock = p.variants.some((v) => v.available);
     const record: Record<(typeof COLUMNS)[number], string> = {
       id: p.id,
