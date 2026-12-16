@@ -132,6 +132,11 @@ export async function getProducts(): Promise<StoreProduct[]> {
     page += 1;
   } while (page <= lastPage);
 
+  // TEMPORARY diagnostic, preview branch only.
+  for (const p of allData) {
+    const x = p as unknown as { external?: { id?: string }; created_at?: string };
+    console.log("PUBSTATUS", JSON.stringify([p.id.slice(-6), p.title.slice(0, 50), p.visible, p.is_locked, x.external ? Object.keys(x.external) : null, x.created_at?.slice(0, 10)]));
+  }
   const visible = allData.filter((p) => p.visible && !p.is_locked);
   const products = visible.map((p) => attachOptionIds(p, toStoreProduct(p)));
 
