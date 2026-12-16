@@ -54,7 +54,6 @@ function toStoreProduct(p: PrintifyProduct): StoreProduct {
     handle: slugify(p.title, p.id),
     title: p.title,
     tags: p.tags || [],
-    createdAt: p.created_at || "",
     description: p.description || "",
     image: images[0] || printifyImages[0] || "",
     images,

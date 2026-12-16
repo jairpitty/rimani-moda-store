@@ -73,34 +73,37 @@ function hasSectionTag(category: Category, tags: string[]): boolean {
 }
 
 // Accents are stripped before matching, so "ÉLÉGÚA" matches /eleg+u/.
-type Sortable = Pick<StoreProduct, "title" | "tags" | "createdAt">;
+type Sortable = Pick<StoreProduct, "id" | "title" | "tags">;
 
-// Designs added to Printify from this date on: a unisex top (Tee, Shirt,
-// Sweatshirt, Hoodie) goes in both Women and Men. Older listings are left in
-// the sections already approved for them.
-const UNISEX_FROM = Date.parse("2026-12-16T07:00:00Z");
+// A unisex top (Tee, Shirt, Sweatshirt, Hoodie) goes in both Women and Men,
+// whatever theme section it is also in.
 const UNISEX_TOP = /\btee\b|t-shirt|\bshirt\b|sweatshirt|hoodie|crewneck|raglan/i;
 const NOT_FOR: Record<string, RegExp> = {
   women: /\bmen['’]?s\b|\bkids\b/i,
   men: /\bwomen['’]?s\b|\bkids\b|crop|dress/i,
 };
 
-function isNewUnisexTop(slug: string, title: string, createdAt: string): boolean {
-  const notFor = NOT_FOR[slug];
-  return (
-    !!notFor &&
-    Date.parse(createdAt) >= UNISEX_FROM &&
-    UNISEX_TOP.test(title) &&
-    !notFor.test(title)
-  );
-}
+// Listings whose title doesn't say who they are for (checked against the
+// product page). For Women and Men, this replaces the title rules.
+const CUT_OVERRIDES: Record<string, string[]> = {
+  "6ad834619136e3edae0e2774": ["women"], // Pollera neckline tee
+  "6a473ed28ccb03330c0bd277": ["women"], // Brasil Collection t-shirt dress
+  "6a33221ff64fd70ae80a90c1": ["women"], // Panama en la Sangre women's jersey
+  "6a14d3b303068d02250419d3": ["women", "men"], // Panama en la Sangre Design tee
+  "6a2d20a673ad2eacae0e8416": ["men"], // Élégúa button-front shirt
+};
 
 function matchesRules(
   category: Category,
-  { title, tags, createdAt }: Sortable
+  { id, title, tags }: Sortable
 ): boolean {
   if (hasSectionTag(category, tags)) return true;
-  if (isNewUnisexTop(category.slug, title, createdAt)) return true;
+  const notFor = NOT_FOR[category.slug];
+  if (notFor) {
+    const override = CUT_OVERRIDES[id];
+    if (override) return override.includes(category.slug);
+    if (UNISEX_TOP.test(title) && !notFor.test(title)) return true;
+  }
   const t = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   return !!category.match?.test(t) && !category.exclude?.test(t);
 }
